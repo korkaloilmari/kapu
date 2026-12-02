@@ -28,10 +28,8 @@ body {
     font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
     line-height: 1.6;
 
-    /* Lehdet kulmissa, valoa ylhäältä latvustosta, tummuus maassa */
+    /* Valoa ylhäältä latvustosta, tummuus maassa (lehdet piirtää sade.js) */
     background:
-        url("lehdet-vasen.svg") left top / min(45vw, 420px) no-repeat fixed,
-        url("lehdet-oikea.svg") right bottom / min(50vw, 480px) no-repeat fixed,
         radial-gradient(ellipse 70% 45% at 50% -5%, rgba(80, 150, 100, 0.22), transparent 70%) fixed,
         linear-gradient(180deg, var(--metsa) 0%, #0c1d14 55%, var(--syvin) 100%) fixed;
 }
@@ -42,7 +40,7 @@ body > * {
     z-index: 1;
 }
 
-/* Sade piirretään sade.js:llä tähän kankaaseen */
+/* Sade ja lehdet piirretään sade.js:llä tähän kankaaseen */
 #sade {
     position: fixed;
     inset: 0;
