@@ -61,9 +61,8 @@
 <div id="sammakkoTeksti"></div>
 <figure id="sammakkoKuvaus" hidden>
     <img id="sammakkoKuva">
-    <!-- Sammakon nimi suomeksi, englanniksi ja latinaksi kuvan yläreunassa -->
+    <!-- Sammakon nimi englanniksi ja latinaksi kuvan yläreunassa -->
     <figcaption>
-        <span class="nimi-fi"></span>
         <span class="nimi-en"></span>
         <span class="nimi-la"></span>
     </figcaption>
@@ -159,73 +158,72 @@
         "White-lipped tree frog (Nyctimystes infrafrenatus) Daintree.jpg": "Litoria infrafrenata",
     };
 
-    // Laji latinaksi: [suomeksi, englanniksi]. null = vakiintunutta nimeä ei ole.
+    // Laji latinaksi: nimi englanniksi. null = vakiintunutta nimeä ei ole.
     const lajienNimet = {
-        "Pelophylax ridibundus": ["mölysammakko", "marsh frog"],
-        "Sclerophrys gutturalis": [null, "guttural toad"],
-        "Agalychnis callidryas": ["punasilmälehtisammakko", "red-eyed tree frog"],
-        "Rana dalmatina": ["hyppysammakko", "agile frog"],
-        "Amolops panhai": [null, "Panha's torrent frog"],
-        "Aplastodiscus arildae": [null, "Teresópolis treefrog"],
-        "Atelopus certus": [null, "Darién stubfoot toad"],
-        "Atelopus limosus": [null, "Limosa harlequin frog"],
-        "Alytes cisternasii": [null, "Iberian midwife toad"],
-        "Pelophylax epeiroticus": [null, "Epirus water frog"],
-        "Pelophylax kl. grafi": [null, "Graf's hybrid frog"],
-        "Hyla intermedia": [null, "Italian tree frog"],
-        "Hyla molleri": [null, "Iberian tree frog"],
-        "Litoria ewingii": [null, "brown tree frog"],
-        "Anaxyrus americanus": [null, "American toad"],
-        "Rhinella marina": ["agakonna", "cane toad"],
-        "Incilius alvarius": ["koloradonkonna", "Colorado River toad"],
-        "Bufotes balearicus": [null, "Balearic green toad"],
-        "Ceratophrys cornuta": ["brasiliansarvikonna", "Surinam horned frog"],
-        "Clinotarsus curtipes": [null, "bicolored frog"],
-        "Osteopilus septentrionalis": [null, "Cuban tree frog"],
-        "Pelophylax cypriensis": [null, "Cyprus water frog"],
-        "Dendrobates azureus": ["sininuolimyrkkysammakko", "blue poison dart frog"],
-        "Dendrobates tinctorius": ["värjärinuolimyrkkysammakko", "dyeing poison dart frog"],
-        "Dendropsophus microcephalus": [null, "small-headed treefrog"],
-        "Ecnomiohyla rabborum": [null, "Rabbs' fringe-limbed treefrog"],
-        "Pelophylax esculentus": ["vihersammakko", "edible frog"],
-        "Epipedobates tricolor": [null, "phantasmal poison frog"],
-        "Rana temporaria": ["sammakko", "common frog"],
-        "Glyphoglossus molossus": [null, "blunt-headed burrowing frog"],
-        "Agalychnis annae": [null, "golden-eyed tree frog"],
-        "Lithobates clamitans": [null, "green frog"],
-        "Indosylvirana urbis": [null, null],
-        "Kaloula pulchra": ["puhvelisammakko", "banded bullfrog"],
-        "Kalophrynus interlineatus": [null, "striped sticky frog"],
-        "Hyla arborea": ["euroopanlehtisammakko", "European tree frog"],
-        "Litoria infrafrenata": ["valkohuulilehtisammakko", "white-lipped tree frog"],
-        "Litoria phyllochroa": [null, "leaf green tree frog"],
-        "Rana arvalis": ["viitasammakko", "moor frog"],
-        "Odorrana chloronota": [null, "green odorous frog"],
-        "Odorrana hosii": [null, "Hose's frog"],
-        "Phyllomedusa bahiana": [null, null],
-        "Phyllomedusa rohdei": [null, null],
-        "Polypedates leucomystax": ["banaanisammakko", "four-lined tree frog"],
-        "Polypedates megacephalus": [null, "spot-legged tree frog"],
-        "Pristimantis elegans": [null, "elegant robber frog"],
-        "Boana platanera": [null, "banana tree dwelling frog"],
-        "Lithobates sylvaticus": ["metsäsammakko", "wood frog"],
-        "Ranoidea caerulea": ["korallisormisammakko", "Australian green tree frog"],
-        "Raorchestes parvulus": [null, null],
-        "Litoria chloris": [null, "red-eyed green treefrog"],
-        "Rhacophorus kio": [null, "black-webbed treefrog"],
-        "Rhacophorus nigropalmatus": [null, "Wallace's flying frog"],
-        "Oophaga pumilio": ["mansikkasammakko", "strawberry poison dart frog"],
-        "Litoria aurea": [null, "green and golden bell frog"],
-        "Theloderma corticale": [null, "mossy frog"],
-        "Hyla japonica": [null, "Japanese tree frog"],
-        "Mantella baroni": [null, "Baron's mantella"],
+        "Pelophylax ridibundus": "marsh frog",
+        "Sclerophrys gutturalis": "guttural toad",
+        "Agalychnis callidryas": "red-eyed tree frog",
+        "Rana dalmatina": "agile frog",
+        "Amolops panhai": "Panha's torrent frog",
+        "Aplastodiscus arildae": "Teresópolis treefrog",
+        "Atelopus certus": "Darién stubfoot toad",
+        "Atelopus limosus": "Limosa harlequin frog",
+        "Alytes cisternasii": "Iberian midwife toad",
+        "Pelophylax epeiroticus": "Epirus water frog",
+        "Pelophylax kl. grafi": "Graf's hybrid frog",
+        "Hyla intermedia": "Italian tree frog",
+        "Hyla molleri": "Iberian tree frog",
+        "Litoria ewingii": "brown tree frog",
+        "Anaxyrus americanus": "American toad",
+        "Rhinella marina": "cane toad",
+        "Incilius alvarius": "Colorado River toad",
+        "Bufotes balearicus": "Balearic green toad",
+        "Ceratophrys cornuta": "Surinam horned frog",
+        "Clinotarsus curtipes": "bicolored frog",
+        "Osteopilus septentrionalis": "Cuban tree frog",
+        "Pelophylax cypriensis": "Cyprus water frog",
+        "Dendrobates azureus": "blue poison dart frog",
+        "Dendrobates tinctorius": "dyeing poison dart frog",
+        "Dendropsophus microcephalus": "small-headed treefrog",
+        "Ecnomiohyla rabborum": "Rabbs' fringe-limbed treefrog",
+        "Pelophylax esculentus": "edible frog",
+        "Epipedobates tricolor": "phantasmal poison frog",
+        "Rana temporaria": "common frog",
+        "Glyphoglossus molossus": "blunt-headed burrowing frog",
+        "Agalychnis annae": "golden-eyed tree frog",
+        "Lithobates clamitans": "green frog",
+        "Indosylvirana urbis": null,
+        "Kaloula pulchra": "banded bullfrog",
+        "Kalophrynus interlineatus": "striped sticky frog",
+        "Hyla arborea": "European tree frog",
+        "Litoria infrafrenata": "white-lipped tree frog",
+        "Litoria phyllochroa": "leaf green tree frog",
+        "Rana arvalis": "moor frog",
+        "Odorrana chloronota": "green odorous frog",
+        "Odorrana hosii": "Hose's frog",
+        "Phyllomedusa bahiana": null,
+        "Phyllomedusa rohdei": null,
+        "Polypedates leucomystax": "four-lined tree frog",
+        "Polypedates megacephalus": "spot-legged tree frog",
+        "Pristimantis elegans": "elegant robber frog",
+        "Boana platanera": "banana tree dwelling frog",
+        "Lithobates sylvaticus": "wood frog",
+        "Ranoidea caerulea": "Australian green tree frog",
+        "Raorchestes parvulus": null,
+        "Litoria chloris": "red-eyed green treefrog",
+        "Rhacophorus kio": "black-webbed treefrog",
+        "Rhacophorus nigropalmatus": "Wallace's flying frog",
+        "Oophaga pumilio": "strawberry poison dart frog",
+        "Litoria aurea": "green and golden bell frog",
+        "Theloderma corticale": "mossy frog",
+        "Hyla japonica": "Japanese tree frog",
+        "Mantella baroni": "Baron's mantella",
     };
 
     function nimeaSammakko(tiedosto) {
         const latina = kuvienLajit[tiedosto];
-        if (!latina) return { fi: "tunnistamaton sammakko", en: "unidentified frog", la: "Anura" };
-        const [fi, en] = lajienNimet[latina];
-        return { fi, en, la: latina };
+        if (!latina) return { en: "unidentified frog", la: "Anura" };
+        return { en: lajienNimet[latina], la: latina };
     }
 
     function naytaNimi(luokka, nimi, puuttuu) {
@@ -235,7 +233,7 @@
     }
 
     // Kuvaaja ja lisenssi Commonsin tiedoista. Kuvien lisenssit (esim. CC BY-SA) vaativat kuvaajan mainitsemisen.
-    function naytaTekija(tiedot) {
+    function naytaTekija(tiedot, kohta = document.getElementById("kuvanTekija")) {
         const meta = tiedot.extmetadata || {};
         // Kuvaajan nimi tulee HTML:nä (usein linkkinä), joten siitä otetaan vain teksti
         const kuvaaja = meta.Artist
@@ -254,10 +252,23 @@
             return a;
         }
 
-        const kohta = document.getElementById("kuvanTekija");
         kohta.replaceChildren("Kuva: " + (kuvaaja || "tuntematon kuvaaja"));
         if (lisenssi) kohta.append(" · ", linkki(lisenssi, lisenssiOsoite));
         kohta.append(" · ", linkki("Wikimedia Commons", tiedot.descriptionurl || ""));
+    }
+
+    // Kuvalista haetaan vain kerran, ja sama lista kelpaa myös sammakkovisalle.
+    // Jos haku epäonnistuu, seuraava yritys hakee uudestaan.
+    let sammakotHaku = null;
+    function haeSammakot() {
+        if (!sammakotHaku) {
+            sammakotHaku = fetch(osoite)
+                .then(vastaus => vastaus.json())
+                .then(data => Object.values(data.query.pages)
+                    .filter(sivu => sivu.imageinfo && sivu.imageinfo[0].thumburl));
+            sammakotHaku.catch(() => { sammakotHaku = null; });
+        }
+        return sammakotHaku;
     }
 
     async function naytaSammakko() {
@@ -265,20 +276,15 @@
         const kuva = document.getElementById("sammakkoKuva");
         const kuvaus = document.getElementById("sammakkoKuvaus");
         try {
-            // Haetaan kuvalista vain kerran
             if (sammakot.length === 0) {
                 teksti.textContent = "Haetaan sammakoita...";
-                const vastaus = await fetch(osoite);
-                const data = await vastaus.json();
-                sammakot = Object.values(data.query.pages)
-                    .filter(sivu => sivu.imageinfo && sivu.imageinfo[0].thumburl);
+                sammakot = await haeSammakot();
             }
             // Arvotaan satunnainen sammakko
             const sammakko = sammakot[Math.floor(Math.random() * sammakot.length)];
             const nimi = nimeaSammakko(sammakko.title.replace(/^File:/, ""));
             // Nimet vaihdetaan vasta kun uusi kuva on latautunut, ettei vanha kuva saa uutta nimeä
             kuva.onload = () => {
-                naytaNimi("nimi-fi", nimi.fi, "ei suomenkielistä nimeä");
                 naytaNimi("nimi-en", nimi.en, "no common English name");
                 naytaNimi("nimi-la", nimi.la);
                 naytaTekija(sammakko.imageinfo[0]);
@@ -294,6 +300,190 @@
     }
 
     document.getElementById("sammakkoNappi").addEventListener("click", naytaSammakko);
+</script>
+
+<!-- Sammakkovisa: kuva Commonsista ja kolme nimeä, joista yksi on oikein. Kierroksessa on 10 kysymystä. -->
+<button id="visaNappi" aria-expanded="false" aria-controls="visa">Sammakkovisa</button>
+<section id="visa" hidden aria-label="Sammakkovisa">
+    <div id="visaTila"></div>
+    <figure id="visaKuvaus" hidden>
+        <img id="visaKuva" alt="Arvattava sammakko">
+        <div id="visaTekija"></div>
+    </figure>
+    <div id="visaKysymys" hidden>Mikä sammakko tämä on?</div>
+    <div id="visaVaihtoehdot"></div>
+    <div id="visaPalaute" aria-live="polite"></div>
+    <button id="visaSeuraava" hidden></button>
+</section>
+
+<script>
+    (() => {
+        const KYSYMYKSIA = 10;
+        const nappi = document.getElementById("visaNappi");
+        const visa = document.getElementById("visa");
+        const tila = document.getElementById("visaTila");
+        const kuvaus = document.getElementById("visaKuvaus");
+        const kuva = document.getElementById("visaKuva");
+        const tekija = document.getElementById("visaTekija");
+        const kysymysTeksti = document.getElementById("visaKysymys");
+        const vaihtoehdot = document.getElementById("visaVaihtoehdot");
+        const palaute = document.getElementById("visaPalaute");
+        const seuraava = document.getElementById("visaSeuraava");
+
+        let kuvat = [];               // kuvat, joiden laji tiedetään
+        const kaytetyt = new Set();   // jo kysytyt kuvat, ettei sama tule heti uudestaan
+        let kysymys = 0, pisteet = 0;
+        let aaniVisalle = null;       // oma äänikonteksti, ettei sade ala soida
+
+        const tiedosto = sammakko => sammakko.title.replace(/^File:/, "");
+        const satunnainen = lista => lista[Math.floor(Math.random() * lista.length)];
+        // Vaihtoehdon nimi englanniksi, tai latinaksi jos englanninkielistä nimeä ei ole
+        const nimi = latina => lajienNimet[latina] || latina;
+
+        function sekoita(lista) {
+            for (let i = lista.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [lista[i], lista[j]] = [lista[j], lista[i]];
+            }
+            return lista;
+        }
+
+        function paivitaTila() {
+            tila.textContent = `Kysymys ${kysymys}/${KYSYMYKSIA} · Pisteet ${pisteet}`;
+        }
+
+        async function aloitaKierros() {
+            kysymys = 0;
+            pisteet = 0;
+            if (kuvat.length === 0) {
+                palaute.textContent = "Haetaan sammakoita...";
+                try {
+                    kuvat = (await haeSammakot()).filter(s => kuvienLajit[tiedosto(s)]);
+                } catch (virhe) {
+                    palaute.textContent = "Sammakoiden haku epäonnistui :( Kokeile uudestaan.";
+                    return;
+                }
+                if (visa.hidden) return; // visa suljettiin haun aikana
+            }
+            uusiKysymys();
+        }
+
+        function uusiKysymys() {
+            kysymys++;
+            paivitaTila();
+            let vapaat = kuvat.filter(s => !kaytetyt.has(s.title));
+            if (vapaat.length === 0) {
+                kaytetyt.clear();
+                vapaat = kuvat;
+            }
+            const sammakko = satunnainen(vapaat);
+            kaytetyt.add(sammakko.title);
+
+            // Kaksi väärää lajia, joilla on eri nimi kuin oikealla
+            const oikea = kuvienLajit[tiedosto(sammakko)];
+            const vaarat = sekoita(Object.keys(lajienNimet).filter(l => nimi(l) !== nimi(oikea))).slice(0, 2);
+            const lajit = sekoita([oikea, ...vaarat]);
+
+            vaihtoehdot.replaceChildren();
+            seuraava.hidden = true;
+            palaute.textContent = "Ladataan kuvaa...";
+            kuva.classList.add("lataa");
+
+            // Vaihtoehdot näytetään vasta kun kuva on latautunut, ettei vanhaa kuvaa arvata uusilla nimillä
+            kuva.onload = () => {
+                kuva.classList.remove("lataa");
+                kuvaus.hidden = false;
+                kysymysTeksti.hidden = false;
+                naytaTekija(sammakko.imageinfo[0], tekija);
+                palaute.textContent = "";
+                const napit = lajit.map(laji => {
+                    const b = document.createElement("button");
+                    b.dataset.laji = laji;
+                    const paa = document.createElement("span");
+                    paa.className = "nimi";
+                    paa.textContent = nimi(laji);
+                    b.append(paa);
+                    if (nimi(laji) !== laji) {
+                        const la = document.createElement("span");
+                        la.className = "latina";
+                        la.textContent = laji;
+                        b.append(la);
+                    }
+                    b.addEventListener("click", () => vastaa(laji, oikea, napit));
+                    return b;
+                });
+                vaihtoehdot.replaceChildren(...napit);
+            };
+            kuva.onerror = () => {
+                palaute.textContent = "Kuvan lataus epäonnistui :(";
+                kysymys--;
+                seuraava.textContent = "Kokeile toista sammakkoa";
+                seuraava.hidden = false;
+            };
+            kuva.src = sammakko.imageinfo[0].thumburl;
+        }
+
+        const kehut = ["Oikein! 🐸", "Juuri niin!", "Kurnuttavan hyvä!", "Oikein, olet sammakkoasiantuntija!"];
+
+        function vastaa(valittu, oikea, napit) {
+            const oikein = valittu === oikea;
+            if (oikein) pisteet++;
+            for (const b of napit) {
+                b.disabled = true;
+                if (b.dataset.laji === oikea) b.classList.add("oikein");
+                else if (b.dataset.laji === valittu) b.classList.add("vaarin");
+            }
+            const oikeaNimi = nimi(oikea) === oikea ? oikea : `${nimi(oikea)} (${oikea})`;
+            palaute.textContent = oikein ? satunnainen(kehut) : `Väärin. Oikea vastaus: ${oikeaNimi}`;
+            // Oikeasta vastauksesta sammakko kurnuttaa onnittelut, ja lammen sammakko pullistaa äänipussiaan
+            if (oikein) {
+                if (!aaniVisalle) aaniVisalle = new AudioContext();
+                aaniVisalle.resume();
+                kurnuta(aaniVisalle, 0);
+                dispatchEvent(new CustomEvent("kurnutus", { detail: { panorointi: 0 } }));
+            }
+            paivitaTila();
+            seuraava.textContent = kysymys < KYSYMYKSIA ? "Seuraava sammakko" : "Katso tulos";
+            seuraava.hidden = false;
+            seuraava.focus();
+        }
+
+        function naytaTulos() {
+            kuvaus.hidden = true;
+            kysymysTeksti.hidden = true;
+            vaihtoehdot.replaceChildren();
+            const arvio = pisteet === KYSYMYKSIA ? "Täydet pisteet, olet oikea sammakkoprofessori!"
+                : pisteet >= 7 ? "Hienoa, tunnet sammakkosi!"
+                : pisteet >= 4 ? "Ihan hyvä! Harjoitus tekee mestarin."
+                : "Sammakot ovat vaikeita. Yritä uudestaan!";
+            palaute.textContent = `Sait ${pisteet}/${KYSYMYKSIA} oikein. ${arvio}`;
+            seuraava.textContent = "Uusi kierros";
+            seuraava.focus();
+        }
+
+        seuraava.addEventListener("click", () => {
+            if (seuraava.textContent === "Uusi kierros") aloitaKierros();
+            else if (kysymys >= KYSYMYKSIA) naytaTulos();
+            else uusiKysymys();
+        });
+
+        nappi.addEventListener("click", () => {
+            const avaa = visa.hidden;
+            visa.hidden = !avaa;
+            nappi.textContent = avaa ? "Lopeta visa" : "Sammakkovisa";
+            nappi.setAttribute("aria-expanded", String(avaa));
+            if (avaa) {
+                kuvaus.hidden = true;
+                kysymysTeksti.hidden = true;
+                vaihtoehdot.replaceChildren();
+                tila.textContent = "";
+                seuraava.hidden = true;
+                aloitaKierros();
+            } else {
+                kuva.onload = kuva.onerror = null;
+            }
+        });
+    })();
 </script>
 
 <button id="faktaNappi">Kerro sammakkofakta</button>
@@ -453,7 +643,6 @@
     }
 
     // ac = mihin äänikontekstiin kurnutetaan, panorointi = suunta (-1 vasen ... 1 oikea).
-    // Palauttaa pätkien ajoituksen, jotta pikkusammakon äänipussi voi pullistua tahdissa.
     function kurnuta(ac = aani, panorointi = Math.random() * 1.6 - 0.8) {
         // Yksi kurnutus = 2-4 karheaa "rrrek"-pätkää peräkkäin
         const alku = ac.currentTime + 0.05;
@@ -503,7 +692,6 @@
         varina.start(alku);
         oskillaattori.stop(loppu);
         varina.stop(loppu);
-        return { alku, patkia, pituus, tauko };
     }
 
     // Yhteinen apu muille sammakkoäänille: oskillaattori, voimakkuus ja suunta valmiiksi kytkettyinä
@@ -652,7 +840,9 @@
         // Yöllä sammakot ovat äänekkäämpiä kuin päivällä.
         if (aani.state === "running" && kuoro.length) {
             const laji = kuoro[Math.floor(Math.random() * kuoro.length)];
-            laji.soita(aani, Math.random() * 1.6 - 0.8);
+            const panorointi = Math.random() * 1.6 - 0.8;
+            laji.soita(aani, panorointi);
+            dispatchEvent(new CustomEvent("kurnutus", { detail: { panorointi } }));
         }
         const yo = document.documentElement.dataset.aika !== "paiva";
         setTimeout(sammakotKurnuttaa, yo ? 500 + Math.random() * 1800 : 1500 + Math.random() * 4500);
@@ -679,113 +869,6 @@
     });
 </script>
 
-<!-- Pikkusammakko hyppii sivun alareunassa ja kurnuttaa, kun sitä klikataan -->
-<button id="pikkusammakko" aria-label="Sammakko: klikkaa, niin se kurnuttaa">
-    <svg viewBox="0 0 64 54" width="56" height="47" aria-hidden="true">
-        <ellipse cx="13" cy="44" rx="11" ry="6" fill="#2f6b47"/>
-        <ellipse cx="51" cy="44" rx="11" ry="6" fill="#2f6b47"/>
-        <ellipse cx="32" cy="33" rx="22" ry="16" fill="#4f9a63"/>
-        <ellipse cx="32" cy="39" rx="13" ry="8" fill="#8cc49c"/>
-        <circle cx="20" cy="17" r="8" fill="#4f9a63"/>
-        <circle cx="44" cy="17" r="8" fill="#4f9a63"/>
-        <g class="silmat">
-            <circle cx="20" cy="16" r="5.5" fill="#f2f7ea"/>
-            <circle cx="44" cy="16" r="5.5" fill="#f2f7ea"/>
-            <circle cx="21" cy="16" r="3" fill="#0b1a10"/>
-            <circle cx="45" cy="16" r="3" fill="#0b1a10"/>
-        </g>
-        <circle cx="16" cy="29" r="2.5" fill="#e8a0a0" opacity="0.45"/>
-        <circle cx="48" cy="29" r="2.5" fill="#e8a0a0" opacity="0.45"/>
-        <path d="M23 30 Q32 36 41 30" fill="none" stroke="#1d3d29" stroke-width="1.8" stroke-linecap="round"/>
-        <ellipse class="aanipussi" cx="32" cy="38" rx="10" ry="7" fill="#d8eedd"/>
-        <ellipse cx="23" cy="49" rx="5" ry="3" fill="#3f8253"/>
-        <ellipse cx="41" cy="49" rx="5" ry="3" fill="#3f8253"/>
-    </svg>
-</button>
-
-<script>
-    (() => {
-        const sammakko = document.getElementById("pikkusammakko");
-        const kuva = sammakko.querySelector("svg");
-        const aanipussi = sammakko.querySelector(".aanipussi");
-        const vahemmanLiiketta = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const leveysPx = 56;
-
-        let x = innerWidth * 0.25;
-        let suunta = 1;          // 1 = katsoo oikealle, -1 = vasemmalle
-        let hyppy = null;        // käynnissä oleva hyppy
-        let odota = 1.5;         // sekunteja seuraavaan hyppyyn
-        let lasku = 0;           // aika laskeutumisesta (lyhyt litistys)
-        let edellinen = performance.now();
-
-        function hyppaa() {
-            const reuna = 10, oikeaReuna = innerWidth - leveysPx - 10;
-            // Joskus sammakko kääntyy ympäri, ja reunalla sen on pakko kääntyä
-            if (Math.random() < 0.2) suunta = -suunta;
-            const matka = 50 + Math.random() * 110;
-            if (x + suunta * matka > oikeaReuna || x + suunta * matka < reuna) suunta = -suunta;
-            const x1 = Math.max(reuna, Math.min(oikeaReuna, x + suunta * matka));
-            hyppy = { x0: x, x1, t: 0, kesto: 0.45 + matka / 600, korkeus: 30 + matka * 0.35 };
-        }
-
-        function hetki(nyt) {
-            const dt = Math.min((nyt - edellinen) / 1000, 0.05);
-            edellinen = nyt;
-            let y = 0, sx = 1, sy = 1;
-
-            if (hyppy) {
-                hyppy.t += dt / hyppy.kesto;
-                const t = Math.min(hyppy.t, 1);
-                x = hyppy.x0 + (hyppy.x1 - hyppy.x0) * t;
-                y = 4 * hyppy.korkeus * t * (1 - t);   // paraabelikaari
-                sx = 0.92; sy = 1.1;                    // ilmassa venyy
-                if (t >= 1) {
-                    hyppy = null;
-                    lasku = 0;
-                    // Usein heti perään toinen hyppy, välillä pidempi lepo
-                    odota = Math.random() < 0.45 ? 0.2 : 1.2 + Math.random() * 3;
-                }
-            } else {
-                odota -= dt;
-                lasku += dt;
-                // Litistys ennen ponnistusta ja laskeutuessa
-                if (odota < 0.15 || lasku < 0.12) { sx = 1.12; sy = 0.86; }
-                if (odota <= 0) hyppaa();
-            }
-
-            x = Math.max(0, Math.min(innerWidth - leveysPx, x));
-            sammakko.style.transform = `translate(${x}px, ${-y}px)`;
-            kuva.style.transform = `scale(${suunta * sx}, ${sy})`;
-            requestAnimationFrame(hetki);
-        }
-
-        // Kurnutus omalla äänikontekstilla, ettei sade ala soida, ja ääni kuuluu sammakon suunnasta
-        let oma = null;
-        sammakko.addEventListener("click", () => {
-            if (!oma) oma = new AudioContext();
-            if (oma.state !== "running") oma.resume();
-            const panorointi = ((x + leveysPx / 2) / innerWidth) * 1.6 - 0.8;
-            const { alku, patkia, pituus, tauko } = kurnuta(oma, panorointi);
-
-            // Äänipussi pullistuu jokaisen pätkän ajan
-            const viive = (alku - oma.currentTime) * 1000;
-            for (let p = 0; p < patkia; p++) {
-                aanipussi.animate(
-                    [{ transform: "scale(0.35)" }, { transform: "scale(1.15)" }, { transform: "scale(0.35)" }],
-                    { duration: pituus * 1000, delay: viive + p * (pituus + tauko) * 1000, easing: "ease-in-out" }
-                );
-            }
-            // Sammakko pysyy paikallaan kurnutuksen ajan
-            odota = Math.max(odota, patkia * (pituus + tauko) + 0.6);
-        });
-
-        if (vahemmanLiiketta) {
-            sammakko.style.transform = `translate(${x}px, 0)`;
-        } else {
-            requestAnimationFrame(hetki);
-        }
-    })();
-</script>
 
 </body>
 </html>
