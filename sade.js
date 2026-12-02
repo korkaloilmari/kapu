@@ -14,6 +14,8 @@
     // kohti tavoitetta, jotta lehdet vaalenevat samassa tahdissa kuin taustan värit.
     const onPaiva = () => document.documentElement.dataset.aika === "paiva";
     let paivaOsuus = onPaiva() ? 1 : 0;
+    // Sadenappi (index.html) asettaa <html data-sade="pois">, kun sade on lopetettu
+    const sataa = () => document.documentElement.dataset.sade !== "pois";
     let tuuliNyt = 0.12; // tuulen voima tällä hetkellä, köynnökset ja saniaiset taipuvat sen mukaan
 
     let leveys, korkeus;
@@ -313,7 +315,7 @@
             l.nopeus += kiihtyvyys * dt;
             l.taipuma = Math.max(-0.35, Math.min(0.35, l.taipuma + l.nopeus * dt));
             l.kiilto *= Math.exp(-2.5 * dt);
-            l.vesi += 0.02 * dt;
+            if (sataa()) l.vesi += 0.02 * dt;
 
             // Kun vettä on kertynyt tarpeeksi, kärkeen alkaa kasvaa tippa
             if (l.vesi >= 1 && !l.tippa) {
@@ -420,7 +422,8 @@
 
         const w = tuuli(aika);
         tuuliNyt = w;
-        const tavoite = pisaroitaTavoite(aika);
+        // Kun sade lopetetaan, ilmassa olevat pisarat putoavat loppuun eikä uusia tule
+        const tavoite = sataa() ? pisaroitaTavoite(aika) : 0;
         liikutaLehtia(dt, w);
 
         // Pisarat piirretään ennen lehtiä, joten kaukaiset pisarat näkyvät lehtien takana
@@ -557,7 +560,7 @@
         return;
     }
 
-    for (let i = 0; i < pisaroitaTavoite(0); i++) pisarat.push(uusiPisara(true));
+    if (sataa()) for (let i = 0; i < pisaroitaTavoite(0); i++) pisarat.push(uusiPisara(true));
     let edellinen = performance.now();
     requestAnimationFrame(piirra);
 })();

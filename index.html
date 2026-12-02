@@ -10,11 +10,16 @@
         const tunti = new Date().getHours();
         document.documentElement.dataset.aika = localStorage.getItem("sammakkoAika")
             || (tunti >= 7 && tunti < 20 ? "paiva" : "yo");
+        // Sataako: tallennettu valinta, oletuksena sataa
+        document.documentElement.dataset.sade = localStorage.getItem("sammakkoSade") || "paalla";
     </script>
 </head>
 <body>
 
-<button id="aikaNappi"></button>
+<div id="kulmaNapit">
+    <button id="sateenNappi"></button>
+    <button id="aikaNappi"></button>
+</div>
 
 <script>
     // Päivä/yö-nappi oikeassa yläkulmassa. sade.js huomaa vaihdon ja vaihtaa lehtien värit ja tulikärpäset.
@@ -28,6 +33,24 @@
             const uusi = juuri.dataset.aika === "paiva" ? "yo" : "paiva";
             juuri.dataset.aika = uusi;
             localStorage.setItem("sammakkoAika", uusi);
+            paivitaTeksti();
+        });
+        paivitaTeksti();
+    })();
+
+    // Sadenappi päivä/yö-napin vieressä. sade.js lopettaa uusien pisaroiden tekemisen, kun sade on pois.
+    (() => {
+        const nappi = document.getElementById("sateenNappi");
+        const juuri = document.documentElement;
+        function paivitaTeksti() {
+            const sataa = juuri.dataset.sade !== "pois";
+            nappi.textContent = sataa ? "☂ Lopeta sade" : "🌧 Anna sataa";
+            nappi.setAttribute("aria-pressed", String(!sataa));
+        }
+        nappi.addEventListener("click", () => {
+            const uusi = juuri.dataset.sade === "pois" ? "paalla" : "pois";
+            juuri.dataset.sade = uusi;
+            localStorage.setItem("sammakkoSade", uusi);
             paivitaTeksti();
         });
         paivitaTeksti();

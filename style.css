@@ -290,12 +290,19 @@ iframe {
     97% { transform: scaleY(0.1); }
 }
 
-/* Päivä/yö-nappi oikeassa yläkulmassa */
-#aikaNappi {
+/* Sade- ja päivä/yö-napit oikeassa yläkulmassa */
+#kulmaNapit {
     position: fixed;
     top: 1rem;
     right: 1rem;
     z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
+
+#kulmaNapit button {
     font-size: 0.95rem;
     padding: 0.55em 1.3em;
 }
@@ -342,5 +349,10 @@ html[data-aika="paiva"] #sammakkoKuvaus figcaption {
     body,
     body::before {
         transition: none;
+    }
+
+    /* Sadetta ei piirretä ollenkaan, joten sadenappia ei tarvita */
+    #sateenNappi {
+        display: none;
     }
 }
