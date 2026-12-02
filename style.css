@@ -147,10 +147,55 @@ iframe {
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(60, 140, 90, 0.12);
 }
 
+/* Pikkusammakko: hyppii sivun alareunassa (index.html), klikattaessa kurnuttaa */
+#pikkusammakko {
+    position: fixed;
+    left: 0;
+    bottom: 14px;
+    z-index: 2;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    box-shadow: none;
+    backdrop-filter: none;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+#pikkusammakko:hover {
+    background: none;
+    box-shadow: none;
+}
+
+#pikkusammakko svg {
+    display: block;
+    transform-origin: 50% 100%;
+}
+
+#pikkusammakko .aanipussi {
+    transform-box: fill-box;
+    transform-origin: 50% 20%;
+    transform: scale(0.35);
+}
+
+/* Silmät räpsähtävät välillä kiinni */
+#pikkusammakko .silmat {
+    transform-box: fill-box;
+    transform-origin: 50% 60%;
+    animation: rapsays 5s infinite;
+}
+
+@keyframes rapsays {
+    0%, 94%, 100% { transform: none; }
+    97% { transform: scaleY(0.1); }
+}
+
 /* Jos käyttäjä on pyytänyt vähemmän liikettä, usva pysyy paikallaan (sade.js jättää sateen pois) */
 @media (prefers-reduced-motion: reduce) {
     body::after,
-    #faktaTeksti.nakyvissa {
+    #faktaTeksti.nakyvissa,
+    #pikkusammakko .silmat {
         animation: none;
     }
 }
