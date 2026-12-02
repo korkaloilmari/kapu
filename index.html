@@ -6,7 +6,7 @@
 </head>  
 <body>
 
-<button id="sammakkoNappi">Näytä sammakko 🐸</button>
+<button id="sammakkoNappi">Näytä sammakko</button>
 <div id="sammakkoTeksti"></div>
 <img id="sammakkoKuva" style="max-width: 600px; display: none;">
 
@@ -42,6 +42,120 @@
     }
 
     document.getElementById("sammakkoNappi").addEventListener("click", naytaSammakko);
+</script>
+
+<button id="sadeNappi">Soita sadetta ja sammakoita</button>
+
+<script>
+    // Sade ja sammakkojen kurnutus tehdään Web Audio API:lla, joten äänitiedostoja ei tarvita.
+    // Selain sallii äänen vasta kun käyttäjä painaa nappia.
+    let aani = null;
+
+    function aloitaSade() {
+        // Kahden sekunnin pätkä valkoista kohinaa, joka toistuu silmukassa
+        const pituus = aani.sampleRate * 2;
+        const puskuri = aani.createBuffer(1, pituus, aani.sampleRate);
+        const data = puskuri.getChannelData(0);
+        for (let i = 0; i < pituus; i++) data[i] = Math.random() * 2 - 1;
+
+        const kohina = aani.createBufferSource();
+        kohina.buffer = puskuri;
+        kohina.loop = true;
+
+        // Suodattimet tekevät terävästä kohinasta pehmeää sateen ropinaa
+        const ylipaasto = aani.createBiquadFilter();
+        ylipaasto.type = "highpass";
+        ylipaasto.frequency.value = 400;
+        const alipaasto = aani.createBiquadFilter();
+        alipaasto.type = "lowpass";
+        alipaasto.frequency.value = 2500;
+
+        // Hidas aaltoilu voimakkuudessa, ettei sade kuulosta koneelta
+        const voimakkuus = aani.createGain();
+        voimakkuus.gain.value = 0.12;
+        const aaltoilu = aani.createOscillator();
+        aaltoilu.frequency.value = 0.1;
+        const aaltoilunMaara = aani.createGain();
+        aaltoilunMaara.gain.value = 0.03;
+        aaltoilu.connect(aaltoilunMaara).connect(voimakkuus.gain);
+
+        kohina.connect(ylipaasto).connect(alipaasto).connect(voimakkuus).connect(aani.destination);
+        kohina.start();
+        aaltoilu.start();
+    }
+
+    function kurnuta() {
+        // Yksi kurnutus = 2-4 karheaa "rrrek"-pätkää peräkkäin
+        const alku = aani.currentTime + 0.05;
+        const korkeus = 180 + Math.random() * 160;
+        const patkia = 2 + Math.floor(Math.random() * 3);
+        const pituus = 0.12 + Math.random() * 0.08;
+        const tauko = 0.05 + Math.random() * 0.05;
+        const loppu = alku + patkia * (pituus + tauko);
+
+        // Surina: sahalaitaääni, josta suodatin jättää kurnutukselle tyypilliset äänet
+        const oskillaattori = aani.createOscillator();
+        oskillaattori.type = "sawtooth";
+        const suodin = aani.createBiquadFilter();
+        suodin.type = "bandpass";
+        suodin.frequency.value = 700 + Math.random() * 500;
+        suodin.Q.value = 1;
+
+        // Karheus: voimakkuus värisee nopeasti (n. 40 kertaa sekunnissa)
+        const varina = aani.createOscillator();
+        varina.type = "square";
+        varina.frequency.value = 30 + Math.random() * 20;
+        const varinanMaara = aani.createGain();
+        varinanMaara.gain.value = 0.5;
+        const karheus = aani.createGain();
+        karheus.gain.value = 0.5;
+        varina.connect(varinanMaara).connect(karheus.gain);
+
+        const voimakkuus = aani.createGain();
+        voimakkuus.gain.value = 0;
+        // Jokainen sammakko kuuluu eri suunnasta
+        const suunta = aani.createStereoPanner();
+        suunta.pan.value = Math.random() * 1.6 - 0.8;
+
+        for (let p = 0; p < patkia; p++) {
+            const t = alku + p * (pituus + tauko);
+            // Ääni laskee hieman jokaisen pätkän aikana
+            oskillaattori.frequency.setValueAtTime(korkeus * 1.15, t);
+            oskillaattori.frequency.exponentialRampToValueAtTime(korkeus, t + pituus);
+            voimakkuus.gain.setValueAtTime(0, t);
+            voimakkuus.gain.linearRampToValueAtTime(0.9, t + 0.015);
+            voimakkuus.gain.setValueAtTime(0.9, t + pituus - 0.03);
+            voimakkuus.gain.linearRampToValueAtTime(0, t + pituus);
+        }
+
+        oskillaattori.connect(suodin).connect(karheus).connect(voimakkuus).connect(suunta).connect(aani.destination);
+        oskillaattori.start(alku);
+        varina.start(alku);
+        oskillaattori.stop(loppu);
+        varina.stop(loppu);
+    }
+
+    function sammakotKurnuttaa() {
+        // Kurnutetaan vain kun ääni on päällä, ja arvotaan seuraavalle kurnutukselle aika
+        if (aani.state === "running") kurnuta();
+        setTimeout(sammakotKurnuttaa, 800 + Math.random() * 2700);
+    }
+
+    document.getElementById("sadeNappi").addEventListener("click", async () => {
+        const nappi = document.getElementById("sadeNappi");
+        if (!aani) {
+            aani = new AudioContext();
+            aloitaSade();
+            sammakotKurnuttaa();
+            nappi.textContent = "Hiljaisuutta, kiitos";
+        } else if (aani.state === "running") {
+            await aani.suspend();
+            nappi.textContent = "Soita sadetta ja sammakoita";
+        } else {
+            await aani.resume();
+            nappi.textContent = "Hiljaisuutta, kiitos";
+        }
+    });
 </script>
 
 </body>
