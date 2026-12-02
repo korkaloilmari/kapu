@@ -1,6 +1,7 @@
 // Sade, lehdet, köynnökset ja saniaiset taustalle. Pisaroita on kolmella syvyydellä, ja tuuli sekä sateen voimakkuus vaihtelevat.
 // Maahan osuessaan pisarat tekevät renkaita ja roiskeita. Kulmien lehdet heiluvat tuulessa,
 // notkahtavat kun pisara osuu niihin, ja kun lehdelle on kertynyt vettä, sen kärjestä tippuu iso tippa.
+// Yöllä lentää tulikärpäsiä, ja poutapäivänä morfoperhoset käyvät köynnösten kukilla.
 (() => {
     const kangas = document.createElement("canvas");
     kangas.id = "sade";
@@ -227,6 +228,7 @@
                 ctx.arc(x, y, 3, 0, Math.PI * 2);
                 ctx.fillStyle = savy(keltainenYo, keltainenPaiva);
                 ctx.fill();
+                k.kukkaPaikka = [x, y]; // perhoset osaavat lentää kukalle
             }
         }
     }
@@ -365,6 +367,199 @@
         }
     }
 
+    // ---------- Morfoperhoset (vain päivällä, kun ei sada) ----------
+    // Siniset morfoperhoset lepattavat metsässä ja käyvät istumassa köynnösten kukilla.
+    // Sateen alkaessa tai yön tullessa ne lentävät piiloon, ja hiiren lähestyessä ne säikähtävät.
+
+    const perhoset = Array.from({ length: 3 }, (_, i) => ({
+        x: -100, y: 0, vx: 0, vy: 0,
+        tila: "piilossa",   // piilossa, lentaa, istuu tai lahtee (piiloon)
+        kukka: null,        // köynnös, jonka kukalle perhonen lentää tai jolla se istuu
+        kohde: null,        // muuten [x, y], jota kohti se lentää
+        siipi: Math.random() * Math.PI * 2,
+        suunta: 0,          // pää osoittaa tähän suuntaan (0 = ylös)
+        koko: 1 + Math.random() * 0.4,
+        odota: 1.5 + i * 3 + Math.random() * 2, // sekunteja ennen esiin tuloa tai kukalta lähtöä
+        saikky: 0,          // säikähtäneenä perhonen lentää hetken kovempaa
+    }));
+
+    // Missä hiiri tai sormi viimeksi liikkui (perhoset säikähtävät vain liikettä)
+    const hiiri = { x: -999, y: -999, aika: -99 };
+    for (const tapahtuma of ["pointermove", "pointerdown"]) {
+        addEventListener(tapahtuma, e => { hiiri.x = e.clientX; hiiri.y = e.clientY; hiiri.aika = aika; });
+    }
+
+    // Uusi kohde: useimmiten vapaa kukka, muuten satunnainen paikka ilmassa
+    function valitseKohde(p) {
+        const vapaat = koynnokset.filter(k => k.kukka && k.kukkaPaikka && !perhoset.some(q => q.kukka === k));
+        p.tila = "lentaa";
+        p.kukka = null;
+        if (vapaat.length && Math.random() < 0.6) {
+            p.kukka = vapaat[Math.floor(Math.random() * vapaat.length)];
+        } else {
+            p.kohde = [leveys * (0.1 + Math.random() * 0.8), korkeus * (0.1 + Math.random() * 0.55)];
+        }
+    }
+
+    function lennaPiiloon(p) {
+        p.tila = "lahtee";
+        p.kukka = null;
+        p.kohde = [p.x < leveys / 2 ? -80 : leveys + 80, p.y - 100 - Math.random() * 150];
+    }
+
+    function liikutaPerhosia(dt) {
+        const sopivaSaa = onPaiva() && !sataa();
+        for (const p of perhoset) {
+            // Istuessaan perhonen avaa ja sulkee siipiään hitaasti, lentäessään räpyttää nopeasti
+            p.siipi += dt * (p.tila === "istuu" ? 1.8 : 17);
+
+            if (p.tila === "piilossa") {
+                if (!sopivaSaa || (p.odota -= dt) > 0) continue;
+                p.x = Math.random() < 0.5 ? -40 : leveys + 40;
+                p.y = korkeus * (0.15 + Math.random() * 0.5);
+                p.vx = p.vy = 0;
+                valitseKohde(p);
+            }
+            if (!sopivaSaa && p.tila !== "lahtee") lennaPiiloon(p);
+
+            // Säikähtää, jos hiiri liikkuu lähellä: syöksähtää poispäin ja etsii uuden paikan
+            const hx = p.x - hiiri.x, hy = p.y - hiiri.y;
+            const hiireen = Math.hypot(hx, hy);
+            if (p.tila !== "lahtee" && aika - hiiri.aika < 0.3 && hiireen < 70) {
+                valitseKohde(p);
+                p.kukka = null;
+                p.kohde = [
+                    Math.max(20, Math.min(leveys - 20, p.x + (hx / hiireen) * 250)),
+                    Math.max(20, Math.min(korkeus * 0.8, p.y + (hy / hiireen) * 250 - 60)),
+                ];
+                p.vx = (hx / hiireen) * 260;
+                p.vy = (hy / hiireen) * 260 - 80;
+                p.saikky = 1.2;
+            }
+
+            if (p.tila === "istuu") {
+                // Kukka heiluu köynnöksen mukana, ja perhonen pysyy sen päällä
+                [p.x, p.y] = p.kukka.kukkaPaikka;
+                const asento = Math.sin(aika * 0.4 + p.koko * 9) * 0.3;
+                p.suunta += Math.atan2(Math.sin(asento - p.suunta), Math.cos(asento - p.suunta)) * Math.min(1, dt * 2);
+                if ((p.odota -= dt) <= 0) valitseKohde(p);
+                continue;
+            }
+
+            // Lentää kohdetta kohti, mutta jokainen siiveniskun nostaa vähän: lento on poukkoilevaa
+            const [tx, ty] = p.kukka ? p.kukka.kukkaPaikka : p.kohde;
+            const dx = tx - p.x, dy = ty - p.y;
+            const matka = Math.hypot(dx, dy) || 1;
+            p.saikky = Math.max(0, p.saikky - dt);
+            const vauhti = p.tila === "lahtee" || p.saikky > 0 ? 200 : Math.min(95, 25 + matka);
+            p.vx += ((dx / matka) * vauhti - p.vx) * Math.min(1, dt * 2.2);
+            p.vy += ((dy / matka) * vauhti - p.vy) * Math.min(1, dt * 2.2);
+            p.vy += Math.sin(p.siipi) * 320 * dt;
+            p.x += (p.vx + tuuliNyt * 40) * dt;
+            p.y += p.vy * dt;
+
+            // Pää kääntyy pehmeästi lentosuuntaan
+            const haluttu = Math.atan2(p.vy, p.vx) + Math.PI / 2;
+            p.suunta += Math.atan2(Math.sin(haluttu - p.suunta), Math.cos(haluttu - p.suunta)) * Math.min(1, dt * 4);
+
+            if (p.tila === "lahtee") {
+                if (p.x < -50 || p.x > leveys + 50 || p.y < -50) {
+                    p.tila = "piilossa";
+                    p.odota = 2 + Math.random() * 6;
+                }
+            } else if (p.kukka && matka < 6) {
+                p.tila = "istuu";
+                p.odota = 3 + Math.random() * 7;
+            } else if (!p.kukka && matka < 25) {
+                valitseKohde(p);
+            }
+        }
+    }
+
+    // Yksi siipipari (etu- ja takasiipi) oikealle puolelle, pää ylöspäin
+    function siipienMuoto() {
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.bezierCurveTo(6, -15, 20, -17, 22, -10);
+        ctx.bezierCurveTo(22, -3, 12, 1, 0, 1);
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(12, -1, 19, 6, 15, 12);
+        ctx.bezierCurveTo(11, 18, 3, 13, 0, 6);
+    }
+
+    function piirraPerhonen(p) {
+        // cos > 0: siipien sininen yläpinta näkyy, cos < 0: ruskea alapinta silmätäplineen.
+        // Morfoperhonen välkkyy lentäessään juuri näin sinisen ja ruskean välillä.
+        const avautuma = Math.cos(p.siipi);
+        const kapeus = Math.max(0.06, Math.abs(avautuma));
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.suunta);
+        ctx.scale(p.koko, p.koko);
+
+        for (const puoli of [-1, 1]) {
+            ctx.save();
+            ctx.scale(puoli * kapeus, 1);
+            siipienMuoto();
+            if (avautuma > 0) {
+                const hohde = ctx.createRadialGradient(4, -2, 1, 4, -2, 22);
+                hohde.addColorStop(0, "#9be3ff");
+                hohde.addColorStop(0.35, "#2f95f5");
+                hohde.addColorStop(0.75, "#1452c0");
+                hohde.addColorStop(1, "#0b1a30");
+                ctx.fillStyle = hohde;
+                ctx.fill();
+                // Valkoiset pilkut siipien tummassa reunassa
+                ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+                for (const [x, y] of [[20, -10], [18, -6], [14, 12]]) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 0.9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                ctx.fillStyle = "#6b4a2c";
+                ctx.fill();
+                for (const [x, y] of [[12, -7], [10, 8]]) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+                    ctx.fillStyle = "#e6c26a";
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+                    ctx.fillStyle = "#2a1a10";
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        // Ruumis, pää ja tuntosarvet
+        ctx.fillStyle = "#1c1610";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.4, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -8.5, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#1c1610";
+        ctx.lineWidth = 0.7;
+        for (const puoli of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(0, -9.5);
+            ctx.quadraticCurveTo(puoli * 2, -15, puoli * 4.5, -17);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(puoli * 4.5, -17, 0.9, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function piirraPerhoset(dt) {
+        liikutaPerhosia(dt);
+        for (const p of perhoset) if (p.tila !== "piilossa") piirraPerhonen(p);
+    }
+
     // ---------- Sade ----------
 
     const pisarat = [];
@@ -483,6 +678,7 @@
 
         piirraKasvit();
         piirraKarpaset(dt, 1 - paivaOsuus);
+        piirraPerhoset(dt);
 
         // Pienet roiskeet, jotka hyppäävät ylös ja putoavat takaisin
         for (let i = roiskeet.length - 1; i >= 0; i--) {
