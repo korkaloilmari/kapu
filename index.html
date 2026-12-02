@@ -9,7 +9,15 @@
 
 <button id="sammakkoNappi">Näytä sammakko</button>
 <div id="sammakkoTeksti"></div>
-<img id="sammakkoKuva" style="max-width: 600px; display: none;">
+<figure id="sammakkoKuvaus" hidden>
+    <img id="sammakkoKuva">
+    <!-- Sammakon nimi suomeksi, englanniksi ja latinaksi kuvan yläreunassa -->
+    <figcaption>
+        <span class="nimi-fi"></span>
+        <span class="nimi-en"></span>
+        <span class="nimi-la"></span>
+    </figcaption>
+</figure>
 
 <script>
     // Sammakkokuvat haetaan Wikimedia Commonsista (kategoria "Featured pictures of Anura")
@@ -19,9 +27,164 @@
 
     let sammakot = [];
 
+    // Mikä laji kussakin kuvassa on. Lajit on tunnistettu Commonsin "esittää"-tiedoista
+    // ja tiedostonimistä, ja nimet tarkistettu Wikidatasta. Puuttuva kuva = tunnistamaton sammakko.
+    const kuvienLajit = {
+        "2017.06.11.-03-Anglerteiche-Rimbach--Seefrosch.jpg": "Pelophylax ridibundus",
+        "African common toad (Amietophrynus gutturalis) swimming.jpg": "Sclerophrys gutturalis",
+        "Agalychnis callidryas.jpg": "Agalychnis callidryas",
+        "Agile frog (Rana dalmatina).jpg": "Rana dalmatina",
+        "Amolops panhai, Panha's torrent frog - Kui Buri Natioal Park (40612198013).jpg": "Amolops panhai",
+        "Aplastodiscus arildae no Parque Estadual de Caparao por Lucas Rosado (03).jpg": "Aplastodiscus arildae",
+        "Atelopus certus calling male.jpg": "Atelopus certus",
+        "Atelopus limosus female 02.jpg": "Atelopus limosus",
+        "Benny Trapp Alytes cisternasii.jpg": "Alytes cisternasii",
+        "Benny Trapp Epirusfrosch Pelophylax epeiroticus.jpg": "Pelophylax epeiroticus",
+        "Benny Trapp Pelophylax kl grafi Grafscher Hybridfrosch.jpg": "Pelophylax kl. grafi",
+        "BennyTrapp Hyla intermedia Italien.jpg": "Hyla intermedia",
+        "BennyTrapp Iberischer Laubfrosch Hyla molleri Burgos Spanien.jpg": "Hyla molleri",
+        "Brown Tree Frog 2.jpg": "Litoria ewingii",
+        "Bufo americanus PJC1.jpg": "Anaxyrus americanus",
+        "Bufo marinus in Venezuela.jpg": "Rhinella marina",
+        "Bufo-alvarius-coloradokröte.jpg": "Incilius alvarius",
+        "Bufotes balearicus female.jpg": "Bufotes balearicus",
+        "Ceratophrys cornuta 01.jpg": "Ceratophrys cornuta",
+        "Clinotarsus curtipes-Aralam-2016-10-29-001.jpg": "Clinotarsus curtipes",
+        "Cuban tree frog (Osteopilus septentrionalis) 5.jpg": "Osteopilus septentrionalis",
+        "Cyprus water frogs (Pelophylax cypriensis).jpg": "Pelophylax cypriensis",
+        "Dendrobates azureus (Dendrobates tinctorius) Edit.jpg": "Dendrobates azureus",
+        "Dendrobates azureus qtl1.jpg": "Dendrobates azureus",
+        "Dendrobates tinctorius - Karlsruhe Zoo 05.jpg": "Dendrobates tinctorius",
+        "Dendrobates tinctorius var. azureus - Karlsruhe Zoo 04.jpg": "Dendrobates azureus",
+        "Dendropsophus microcephalus - calling male (Cope, 1886).jpg": "Dendropsophus microcephalus",
+        "Ecnomiohyla rabborum.jpg": "Ecnomiohyla rabborum",
+        "Edible frog (Pelophylax esculentus).jpg": "Pelophylax esculentus",
+        "Epipedobates-tricolor-dreistreifen-baumsteiger.jpg": "Epipedobates tricolor",
+        "European Common Frog Rana temporaria.jpg": "Rana temporaria",
+        "Glyphoglossus molossus, Blunt-headed burrowing frog - Hua Hin District, Near Pala-U.jpg": "Glyphoglossus molossus",
+        "Glyphoglossus molossus, Blunt-headed burrowing frog - Mueang Loei District, Loei Province (47097003944).jpg": "Glyphoglossus molossus",
+        "Golden-eyed tree frog (Agalychnis annae) 1.jpg": "Agalychnis annae",
+        "Golden-eyed tree frog (Agalychnis annae).jpg": "Agalychnis annae",
+        "Grasfrosch new version.jpg": "Rana temporaria",
+        "Grasfrosch-Rana-temporaria-side.jpg": "Rana temporaria",
+        "Green Frog Rana clamitans Facing Left 3008px.jpg": "Lithobates clamitans",
+        "Indosylvirana urbis-Kadavoor-2017-05-05-001.jpg": "Indosylvirana urbis",
+        "Juvenile Kaloula in a drop of water on a Sacred lotus leaf.jpg": "Kaloula pulchra",
+        "Kalophrynus interlineatus, Striped sticky frog - Khao Khitchakut District (33500345788).jpg": "Kalophrynus interlineatus",
+        "Laubfrosch.jpg": "Hyla arborea",
+        "Litoria infrafrenata - Julatten.jpg": "Litoria infrafrenata",
+        "Litoria phyllochroa.JPG": "Litoria phyllochroa",
+        "Marsh frog (Pelophylax ridibundus).jpg": "Pelophylax ridibundus",
+        "Moor frog (Rana arvalis) Uckermark.jpg": "Rana arvalis",
+        "Odorrana chloronota, Green odorous frog - Doi Phu Kha National Park (48563173517).jpg": "Odorrana chloronota",
+        "Odorrana hosii, Hose's frog.jpg": "Odorrana hosii",
+        "Pelophylax esculentus teichfrosch.jpg": "Pelophylax esculentus",
+        "Perereca- macaco - Phyllomedusa bahiana.jpg": "Phyllomedusa bahiana",
+        "Perereca-macaco - Phyllomedusa rohdei.jpg": "Phyllomedusa rohdei",
+        "Polypedates leucomystax weissbart ruderfrosch.jpg": "Polypedates leucomystax",
+        "Polypedates megacephalus (mating), Spot-legged tree frog - Khao Nang Phanthurat Forest Park (34388069214).jpg": "Polypedates megacephalus",
+        "Pristimantis elegans Chingaza.jpg": "Pristimantis elegans",
+        "Rana clamitans MN.jpg": "Lithobates clamitans",
+        "Rana esculenta on Nymphaea edit.JPG": "Pelophylax esculentus",
+        "Rana platanera - Boana platanera.jpg": "Boana platanera",
+        "Rana sylvatica SC 2.jpg": "Lithobates sylvaticus",
+        "Rana temporaria in nature park Trhoň in 2014 (2).jpg": "Rana temporaria",
+        "Rana temporaria.jpg": "Rana temporaria",
+        "Ranoidea caerulea - Wilhelma 01.jpg": "Ranoidea caerulea",
+        "Raorchestes parvulus (male).jpg": "Raorchestes parvulus",
+        "Red eyed tree frog edit2.jpg": "Agalychnis callidryas",
+        "Red-eyed Tree Frog - Litoria chloris edit1.jpg": "Litoria chloris",
+        "Rhacophorus kio - mating.jpg": "Rhacophorus kio",
+        "Rhacophorus kio.jpg": "Rhacophorus kio",
+        "Rhacophorus nigropalmatus.jpg": "Rhacophorus nigropalmatus",
+        "Strawberry poison dart frog (70539).jpg": "Oophaga pumilio",
+        "Teichfrosch Pelophylax esculentus Gruga 003.jpg": "Pelophylax esculentus",
+        "The Green and Golden Bell Frog.jpg": "Litoria aurea",
+        "Theloderma corticale - Karlsruhe Zoo 01.jpg": "Theloderma corticale",
+        "Tree frog2.jpg": "Hyla japonica",
+        "Variegated golden frog (Mantella baroni) Ranomafana.jpg": "Mantella baroni",
+        "White-lipped tree frog (Nyctimystes infrafrenatus) Daintree.jpg": "Litoria infrafrenata",
+    };
+
+    // Laji latinaksi: [suomeksi, englanniksi]. null = vakiintunutta nimeä ei ole.
+    const lajienNimet = {
+        "Pelophylax ridibundus": ["mölysammakko", "marsh frog"],
+        "Sclerophrys gutturalis": [null, "guttural toad"],
+        "Agalychnis callidryas": ["punasilmälehtisammakko", "red-eyed tree frog"],
+        "Rana dalmatina": ["hyppysammakko", "agile frog"],
+        "Amolops panhai": [null, "Panha's torrent frog"],
+        "Aplastodiscus arildae": [null, "Teresópolis treefrog"],
+        "Atelopus certus": [null, "Darién stubfoot toad"],
+        "Atelopus limosus": [null, "Limosa harlequin frog"],
+        "Alytes cisternasii": [null, "Iberian midwife toad"],
+        "Pelophylax epeiroticus": [null, "Epirus water frog"],
+        "Pelophylax kl. grafi": [null, "Graf's hybrid frog"],
+        "Hyla intermedia": [null, "Italian tree frog"],
+        "Hyla molleri": [null, "Iberian tree frog"],
+        "Litoria ewingii": [null, "brown tree frog"],
+        "Anaxyrus americanus": [null, "American toad"],
+        "Rhinella marina": ["agakonna", "cane toad"],
+        "Incilius alvarius": ["koloradonkonna", "Colorado River toad"],
+        "Bufotes balearicus": [null, "Balearic green toad"],
+        "Ceratophrys cornuta": ["brasiliansarvikonna", "Surinam horned frog"],
+        "Clinotarsus curtipes": [null, "bicolored frog"],
+        "Osteopilus septentrionalis": [null, "Cuban tree frog"],
+        "Pelophylax cypriensis": [null, "Cyprus water frog"],
+        "Dendrobates azureus": ["sininuolimyrkkysammakko", "blue poison dart frog"],
+        "Dendrobates tinctorius": ["värjärinuolimyrkkysammakko", "dyeing poison dart frog"],
+        "Dendropsophus microcephalus": [null, "small-headed treefrog"],
+        "Ecnomiohyla rabborum": [null, "Rabbs' fringe-limbed treefrog"],
+        "Pelophylax esculentus": ["vihersammakko", "edible frog"],
+        "Epipedobates tricolor": [null, "phantasmal poison frog"],
+        "Rana temporaria": ["sammakko", "common frog"],
+        "Glyphoglossus molossus": [null, "blunt-headed burrowing frog"],
+        "Agalychnis annae": [null, "golden-eyed tree frog"],
+        "Lithobates clamitans": [null, "green frog"],
+        "Indosylvirana urbis": [null, null],
+        "Kaloula pulchra": ["puhvelisammakko", "banded bullfrog"],
+        "Kalophrynus interlineatus": [null, "striped sticky frog"],
+        "Hyla arborea": ["euroopanlehtisammakko", "European tree frog"],
+        "Litoria infrafrenata": ["valkohuulilehtisammakko", "white-lipped tree frog"],
+        "Litoria phyllochroa": [null, "leaf green tree frog"],
+        "Rana arvalis": ["viitasammakko", "moor frog"],
+        "Odorrana chloronota": [null, "green odorous frog"],
+        "Odorrana hosii": [null, "Hose's frog"],
+        "Phyllomedusa bahiana": [null, null],
+        "Phyllomedusa rohdei": [null, null],
+        "Polypedates leucomystax": ["banaanisammakko", "four-lined tree frog"],
+        "Polypedates megacephalus": [null, "spot-legged tree frog"],
+        "Pristimantis elegans": [null, "elegant robber frog"],
+        "Boana platanera": [null, "banana tree dwelling frog"],
+        "Lithobates sylvaticus": ["metsäsammakko", "wood frog"],
+        "Ranoidea caerulea": ["korallisormisammakko", "Australian green tree frog"],
+        "Raorchestes parvulus": [null, null],
+        "Litoria chloris": [null, "red-eyed green treefrog"],
+        "Rhacophorus kio": [null, "black-webbed treefrog"],
+        "Rhacophorus nigropalmatus": [null, "Wallace's flying frog"],
+        "Oophaga pumilio": ["mansikkasammakko", "strawberry poison dart frog"],
+        "Litoria aurea": [null, "green and golden bell frog"],
+        "Theloderma corticale": [null, "mossy frog"],
+        "Hyla japonica": [null, "Japanese tree frog"],
+        "Mantella baroni": [null, "Baron's mantella"],
+    };
+
+    function nimeaSammakko(tiedosto) {
+        const latina = kuvienLajit[tiedosto];
+        if (!latina) return { fi: "tunnistamaton sammakko", en: "unidentified frog", la: "Anura" };
+        const [fi, en] = lajienNimet[latina];
+        return { fi, en, la: latina };
+    }
+
+    function naytaNimi(luokka, nimi, puuttuu) {
+        const kohta = document.querySelector("#sammakkoKuvaus ." + luokka);
+        kohta.textContent = nimi || puuttuu;
+        kohta.classList.toggle("puuttuu", !nimi);
+    }
+
     async function naytaSammakko() {
         const teksti = document.getElementById("sammakkoTeksti");
         const kuva = document.getElementById("sammakkoKuva");
+        const kuvaus = document.getElementById("sammakkoKuvaus");
         try {
             // Haetaan kuvalista vain kerran
             if (sammakot.length === 0) {
@@ -33,10 +196,18 @@
             }
             // Arvotaan satunnainen sammakko
             const sammakko = sammakot[Math.floor(Math.random() * sammakot.length)];
+            const nimi = nimeaSammakko(sammakko.title.replace(/^File:/, ""));
+            // Nimet vaihdetaan vasta kun uusi kuva on latautunut, ettei vanha kuva saa uutta nimeä
+            kuva.onload = () => {
+                naytaNimi("nimi-fi", nimi.fi, "ei suomenkielistä nimeä");
+                naytaNimi("nimi-en", nimi.en, "no common English name");
+                naytaNimi("nimi-la", nimi.la);
+                kuvaus.hidden = false;
+                teksti.textContent = "";
+            };
+            kuva.onerror = () => { teksti.textContent = "Sammakon kuvan lataus epäonnistui :("; };
             kuva.src = sammakko.imageinfo[0].thumburl;
-            kuva.alt = sammakko.title;
-            kuva.style.display = "block";
-            teksti.textContent = "";
+            kuva.alt = nimi.en ? `${nimi.la} (${nimi.en})` : nimi.la;
         } catch (virhe) {
             teksti.textContent = "Sammakon haku epäonnistui :(";
         }

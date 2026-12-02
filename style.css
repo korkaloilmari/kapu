@@ -113,6 +113,60 @@ button:focus-visible {
     opacity: 0.85;
 }
 
+/* Sammakkokuva ja sen nimet (suomi, englanti, latina) kuvan yläreunassa */
+#sammakkoKuvaus {
+    margin: 0;
+    max-width: 600px;
+}
+
+#sammakkoKuvaus img {
+    display: block;
+}
+
+#sammakkoKuvaus figcaption {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.8em 1.1em 2.4em;
+    line-height: 1.3;
+    border-radius: 14px 14px 0 0;
+    background: linear-gradient(180deg, rgba(7, 19, 12, 0.85), rgba(7, 19, 12, 0.5) 60%, transparent);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+}
+
+#sammakkoKuvaus .nimi-fi {
+    font-size: 1.35rem;
+    color: var(--teksti);
+}
+
+#sammakkoKuvaus .nimi-en {
+    font-size: 1rem;
+    color: var(--vaalea);
+}
+
+#sammakkoKuvaus .nimi-fi::first-letter,
+#sammakkoKuvaus .nimi-en::first-letter {
+    text-transform: uppercase;
+}
+
+#sammakkoKuvaus .nimi-la {
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--vaalea);
+    opacity: 0.8;
+}
+
+/* Jos nimeä ei ole, kerrotaan se hillitymmin */
+#sammakkoKuvaus .puuttuu {
+    font-size: 0.9rem;
+    font-style: italic;
+    opacity: 0.6;
+}
+
 /* Sammakkofakta: hämärä lehtikortti, joka liukuu esiin */
 #faktaTeksti {
     display: none;
