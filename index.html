@@ -1,9 +1,10 @@
 <html>
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="style.css" >
-
-    </style>
-</head>  
+    <script src="sade.js" defer></script>
+</head>
 <body>
 
 <button id="sammakkoNappi">Näytä sammakko</button>
@@ -42,6 +43,45 @@
     }
 
     document.getElementById("sammakkoNappi").addEventListener("click", naytaSammakko);
+</script>
+
+<button id="faktaNappi">Kerro sammakkofakta</button>
+<div id="faktaTeksti"></div>
+
+<script>
+    const faktat = [
+        "Sammakot eivät juuri juo suullaan: ne imevät veden ihonsa läpi.",
+        "Sammakko käyttää silmiään nielemiseen. Silmät painuvat alas ja työntävät ruoan kurkkuun.",
+        "Maailman pienin sammakko, Paedophryne amauensis Papua-Uudesta-Guineasta, on vain noin 8 millimetrin mittainen.",
+        "Suurin sammakko on goljattisammakko. Se voi olla yli 30 senttiä pitkä ja painaa yli 3 kiloa.",
+        "Sammakkolajeja tunnetaan yli 7 000, ja uusia löydetään joka vuosi.",
+        "Kultainen nuolimyrkkysammakko on yksi maailman myrkyllisimmistä eläimistä.",
+        "Lasisammakon vatsan iho on niin läpinäkyvä, että sen sydämen näkee lyövän.",
+        "Pohjois-Amerikan metsäsammakko voi jäätyä talveksi. Sen sydän pysähtyy, ja keväällä se sulaa ja herää taas.",
+        "Sammakko luo nahkansa säännöllisesti ja syö vanhan nahan usein itse.",
+        "Englanniksi sammakkojoukkoa voi kutsua nimellä \"army\", eli armeija.",
+        "Yleensä vain koiraat kurnuttavat. Kurnutuksella ne houkuttelevat naaraita.",
+        "Sammakoita on elänyt maapallolla jo noin 200 miljoonaa vuotta, eli dinosaurusten aikaan.",
+        "Sammakon kieli on kiinni suun etuosassa, joten se singahtaa ulos suoraan eteenpäin.",
+        "Australian mahasammakkonaaras hautoi poikasiaan mahassaan ja oksensi ne ulos valmiina sammakkoina. Laji on nyt kuollut sukupuuttoon.",
+        "Monet sammakot täyttävät kurnuttaessaan äänipussinsa ilmalla, joka tekee äänestä kovemman.",
+        "Suomessa elävä sammakko talvehtii usein lampien ja purojen pohjassa.",
+    ];
+    let edellinenFakta = -1;
+
+    document.getElementById("faktaNappi").addEventListener("click", () => {
+        // Arvotaan fakta, mutta ei samaa kahdesti peräkkäin
+        let i;
+        do i = Math.floor(Math.random() * faktat.length); while (i === edellinenFakta);
+        edellinenFakta = i;
+
+        const teksti = document.getElementById("faktaTeksti");
+        teksti.textContent = faktat[i];
+        // Käynnistetään esiinliukumisanimaatio uudelleen
+        teksti.classList.remove("nakyvissa");
+        void teksti.offsetWidth;
+        teksti.classList.add("nakyvissa");
+    });
 </script>
 
 <button id="sadeNappi">Soita sadetta ja sammakoita</button>
