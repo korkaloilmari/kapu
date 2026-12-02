@@ -5,16 +5,44 @@
     </style>
 </head>  
 <body>
- 
-    
-<h1>
 
-Heippa!
-</h1>
-<p>
-    kaki kukka <a href="toinen.html"> Rickrolled</a> pappa poika
-    <a href="https://youtu.be/YAgJ9XugGBo?si=XaQqHWVBwpPKe_9_">Fih</a>
-</p>
-    
+<button id="sammakkoNappi">Näytä sammakko 🐸</button>
+<div id="sammakkoTeksti"></div>
+<img id="sammakkoKuva" style="max-width: 600px; display: none;">
+
+<script>
+    // Sammakkokuvat haetaan Wikimedia Commonsista (kategoria "Featured pictures of Anura")
+    const osoite = "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+        + "&generator=categorymembers&gcmtitle=Category:Featured_pictures_of_Anura"
+        + "&gcmtype=file&gcmlimit=100&prop=imageinfo&iiprop=url&iiurlwidth=600&origin=*";
+
+    let sammakot = [];
+
+    async function naytaSammakko() {
+        const teksti = document.getElementById("sammakkoTeksti");
+        const kuva = document.getElementById("sammakkoKuva");
+        try {
+            // Haetaan kuvalista vain kerran
+            if (sammakot.length === 0) {
+                teksti.textContent = "Haetaan sammakoita...";
+                const vastaus = await fetch(osoite);
+                const data = await vastaus.json();
+                sammakot = Object.values(data.query.pages)
+                    .filter(sivu => sivu.imageinfo && sivu.imageinfo[0].thumburl);
+            }
+            // Arvotaan satunnainen sammakko
+            const sammakko = sammakot[Math.floor(Math.random() * sammakot.length)];
+            kuva.src = sammakko.imageinfo[0].thumburl;
+            kuva.alt = sammakko.title;
+            kuva.style.display = "block";
+            teksti.textContent = "";
+        } catch (virhe) {
+            teksti.textContent = "Sammakon haku epäonnistui :(";
+        }
+    }
+
+    document.getElementById("sammakkoNappi").addEventListener("click", naytaSammakko);
+</script>
+
 </body>
 </html>
