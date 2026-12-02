@@ -236,9 +236,7 @@
         // Sateen voimistuessa lisätään pisaroita vähitellen
         for (let n = 0; n < 4 && pisarat.length < tavoite; n++) pisarat.push(uusiPisara(false));
 
-        piirraLehdet();
-
-        // Renkaat maassa (litteitä soikioita, kuin lätäkössä)
+        // Renkaat maassa (litteitä soikioita, kuin lätäkössä), lehtien takana
         ctx.lineWidth = 1;
         for (let i = renkaat.length - 1; i >= 0; i--) {
             const r = renkaat[i];
@@ -251,6 +249,8 @@
             ctx.ellipse(r.x, r.y, sade, sade * 0.28, 0, 0, Math.PI * 2);
             ctx.stroke();
         }
+
+        piirraLehdet();
 
         // Pienet roiskeet, jotka hyppäävät ylös ja putoavat takaisin
         for (let i = roiskeet.length - 1; i >= 0; i--) {
