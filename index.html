@@ -4,8 +4,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="style.css" >
     <script src="sade.js" defer></script>
+    <script>
+        // Päivä vai yö: tallennettu valinta, muuten kellonaika (päivä klo 7–20).
+        // Asetetaan jo tässä, ettei sivu välähdä hetkeksi väärän värisenä.
+        const tunti = new Date().getHours();
+        document.documentElement.dataset.aika = localStorage.getItem("sammakkoAika")
+            || (tunti >= 7 && tunti < 20 ? "paiva" : "yo");
+    </script>
 </head>
 <body>
+
+<button id="aikaNappi"></button>
+
+<script>
+    // Päivä/yö-nappi oikeassa yläkulmassa. sade.js huomaa vaihdon ja vaihtaa lehtien värit ja tulikärpäset.
+    (() => {
+        const nappi = document.getElementById("aikaNappi");
+        const juuri = document.documentElement;
+        function paivitaTeksti() {
+            nappi.textContent = juuri.dataset.aika === "paiva" ? "☾ Vaihda yöksi" : "☀ Vaihda päiväksi";
+        }
+        nappi.addEventListener("click", () => {
+            const uusi = juuri.dataset.aika === "paiva" ? "yo" : "paiva";
+            juuri.dataset.aika = uusi;
+            localStorage.setItem("sammakkoAika", uusi);
+            paivitaTeksti();
+        });
+        paivitaTeksti();
+    })();
+</script>
 
 <button id="sammakkoNappi">Näytä sammakko</button>
 <div id="sammakkoTeksti"></div>
@@ -17,13 +44,16 @@
         <span class="nimi-en"></span>
         <span class="nimi-la"></span>
     </figcaption>
+    <!-- Kuvaaja, lisenssi ja linkki kuvan sivulle Commonsissa -->
+    <div id="kuvanTekija"></div>
 </figure>
 
 <script>
     // Sammakkokuvat haetaan Wikimedia Commonsista (kategoria "Featured pictures of Anura")
     const osoite = "https://commons.wikimedia.org/w/api.php?action=query&format=json"
         + "&generator=categorymembers&gcmtitle=Category:Featured_pictures_of_Anura"
-        + "&gcmtype=file&gcmlimit=100&prop=imageinfo&iiprop=url&iiurlwidth=600&origin=*";
+        + "&gcmtype=file&gcmlimit=100&prop=imageinfo&iiprop=url%7Cextmetadata"
+        + "&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl&iiurlwidth=600&origin=*";
 
     let sammakot = [];
 
@@ -181,6 +211,32 @@
         kohta.classList.toggle("puuttuu", !nimi);
     }
 
+    // Kuvaaja ja lisenssi Commonsin tiedoista. Kuvien lisenssit (esim. CC BY-SA) vaativat kuvaajan mainitsemisen.
+    function naytaTekija(tiedot) {
+        const meta = tiedot.extmetadata || {};
+        // Kuvaajan nimi tulee HTML:nä (usein linkkinä), joten siitä otetaan vain teksti
+        const kuvaaja = meta.Artist
+            ? new DOMParser().parseFromString(meta.Artist.value, "text/html").body.textContent.trim()
+            : "";
+        const lisenssi = meta.LicenseShortName ? meta.LicenseShortName.value : "";
+        const lisenssiOsoite = meta.LicenseUrl ? meta.LicenseUrl.value : "";
+
+        function linkki(teksti, osoite) {
+            if (!/^https?:\/\//.test(osoite)) return teksti;
+            const a = document.createElement("a");
+            a.href = osoite;
+            a.textContent = teksti;
+            a.target = "_blank";
+            a.rel = "noopener";
+            return a;
+        }
+
+        const kohta = document.getElementById("kuvanTekija");
+        kohta.replaceChildren("Kuva: " + (kuvaaja || "tuntematon kuvaaja"));
+        if (lisenssi) kohta.append(" · ", linkki(lisenssi, lisenssiOsoite));
+        kohta.append(" · ", linkki("Wikimedia Commons", tiedot.descriptionurl || ""));
+    }
+
     async function naytaSammakko() {
         const teksti = document.getElementById("sammakkoTeksti");
         const kuva = document.getElementById("sammakkoKuva");
@@ -202,6 +258,7 @@
                 naytaNimi("nimi-fi", nimi.fi, "ei suomenkielistä nimeä");
                 naytaNimi("nimi-en", nimi.en, "no common English name");
                 naytaNimi("nimi-la", nimi.la);
+                naytaTekija(sammakko.imageinfo[0]);
                 kuvaus.hidden = false;
                 teksti.textContent = "";
             };
@@ -256,43 +313,120 @@
 </script>
 
 <button id="sadeNappi">Soita sadetta ja sammakoita</button>
+<div id="sadeTeksti"></div>
 
 <script>
-    // Sade ja sammakkojen kurnutus tehdään Web Audio API:lla, joten äänitiedostoja ei tarvita.
+    // Sade ja sammakkojen äänet tehdään Web Audio API:lla, joten äänitiedostoja ei tarvita.
     // Selain sallii äänen vasta kun käyttäjä painaa nappia.
+    // Aina kun ääni laitetaan päälle, arvotaan uusi sade ja 2-3 sammakkoääntä.
     let aani = null;
+    let kohinaPuskuri = null;
 
-    function aloitaSade() {
-        // Kahden sekunnin pätkä valkoista kohinaa, joka toistuu silmukassa
-        const pituus = aani.sampleRate * 2;
-        const puskuri = aani.createBuffer(1, pituus, aani.sampleRate);
-        const data = puskuri.getChannelData(0);
-        for (let i = 0; i < pituus; i++) data[i] = Math.random() * 2 - 1;
+    // Valkoista kohinaa silmukkana (kahden sekunnin pätkä tehdään vain kerran)
+    function kohinaa() {
+        if (!kohinaPuskuri) {
+            const pituus = aani.sampleRate * 2;
+            kohinaPuskuri = aani.createBuffer(1, pituus, aani.sampleRate);
+            const data = kohinaPuskuri.getChannelData(0);
+            for (let i = 0; i < pituus; i++) data[i] = Math.random() * 2 - 1;
+        }
+        const lahde = aani.createBufferSource();
+        lahde.buffer = kohinaPuskuri;
+        lahde.loop = true;
+        return lahde;
+    }
 
-        const kohina = aani.createBufferSource();
-        kohina.buffer = puskuri;
-        kohina.loop = true;
+    // Sadetyypit. Suodattimet päättävät, kuulostaako sade sihisevältä tihkulta vai jylisevältä kaatosateelta.
+    // tippoja = isoja lehdiltä putoavia tippoja sekunnissa
+    const sateet = [
+        { nimi: "tihkusade", ylipaasto: 1500, alipaasto: 7000, voima: 0.05, aaltoilu: 0.015, tippoja: 1.5, ukkonen: false },
+        { nimi: "sade lehdille", ylipaasto: 400, alipaasto: 2500, voima: 0.12, aaltoilu: 0.03, tippoja: 4, ukkonen: false },
+        { nimi: "kaatosade", ylipaasto: 150, alipaasto: 1600, voima: 0.22, aaltoilu: 0.06, tippoja: 0, ukkonen: false },
+        { nimi: "ukkoskuuro", ylipaasto: 250, alipaasto: 2000, voima: 0.16, aaltoilu: 0.05, tippoja: 1, ukkonen: true },
+    ];
+
+    // Iso tippa putoaa lehdeltä vesilätäkköön: lyhyt "plip", jonka sävel nousee
+    function tippaAani() {
+        const t = aani.currentTime + 0.02;
+        const korkeus = 700 + Math.random() * 1400;
+        const oskillaattori = aani.createOscillator();
+        oskillaattori.frequency.setValueAtTime(korkeus, t);
+        oskillaattori.frequency.exponentialRampToValueAtTime(korkeus * 1.8, t + 0.05);
+        const voimakkuus = aani.createGain();
+        voimakkuus.gain.setValueAtTime(0, t);
+        voimakkuus.gain.linearRampToValueAtTime(0.04 + Math.random() * 0.05, t + 0.004);
+        voimakkuus.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        const suunta = aani.createStereoPanner();
+        suunta.pan.value = Math.random() * 1.8 - 0.9;
+        oskillaattori.connect(voimakkuus).connect(suunta).connect(aani.destination);
+        oskillaattori.start(t);
+        oskillaattori.stop(t + 0.1);
+    }
+
+    // Kaukainen ukkonen: matalaa kohinaa, joka jyrähtää, vaimenee ja jyrähtää uudestaan
+    function ukkonen() {
+        const t = aani.currentTime + 0.05;
+        const kesto = 3 + Math.random() * 4;
+        const jyrina = kohinaa();
+        const suodin = aani.createBiquadFilter();
+        suodin.type = "lowpass";
+        suodin.frequency.value = 100 + Math.random() * 80;
+        const voimakkuus = aani.createGain();
+        voimakkuus.gain.setValueAtTime(0.001, t);
+        voimakkuus.gain.exponentialRampToValueAtTime(4, t + 0.4 + Math.random() * 0.6);
+        voimakkuus.gain.exponentialRampToValueAtTime(1.2, t + 1.6);
+        voimakkuus.gain.exponentialRampToValueAtTime(2.5, t + 2.1);
+        voimakkuus.gain.exponentialRampToValueAtTime(0.001, t + kesto);
+        jyrina.connect(suodin).connect(voimakkuus).connect(aani.destination);
+        jyrina.start(t, Math.random() * 1.5);
+        jyrina.stop(t + kesto + 0.1);
+    }
+
+    // Käynnistää sateen. Palauttaa funktion, joka lopettaa sen.
+    function aloitaSade(sade) {
+        const kohina = kohinaa();
 
         // Suodattimet tekevät terävästä kohinasta pehmeää sateen ropinaa
         const ylipaasto = aani.createBiquadFilter();
         ylipaasto.type = "highpass";
-        ylipaasto.frequency.value = 400;
+        ylipaasto.frequency.value = sade.ylipaasto;
         const alipaasto = aani.createBiquadFilter();
         alipaasto.type = "lowpass";
-        alipaasto.frequency.value = 2500;
+        alipaasto.frequency.value = sade.alipaasto;
 
         // Hidas aaltoilu voimakkuudessa, ettei sade kuulosta koneelta
         const voimakkuus = aani.createGain();
-        voimakkuus.gain.value = 0.12;
+        voimakkuus.gain.value = sade.voima;
         const aaltoilu = aani.createOscillator();
         aaltoilu.frequency.value = 0.1;
         const aaltoilunMaara = aani.createGain();
-        aaltoilunMaara.gain.value = 0.03;
+        aaltoilunMaara.gain.value = sade.aaltoilu;
         aaltoilu.connect(aaltoilunMaara).connect(voimakkuus.gain);
 
         kohina.connect(ylipaasto).connect(alipaasto).connect(voimakkuus).connect(aani.destination);
         kohina.start();
         aaltoilu.start();
+
+        // Tipat ja ukkonen tulevat satunnaisin välein niin kauan kuin sade on päällä
+        let paalla = true;
+        function tipu() {
+            if (!paalla) return;
+            tippaAani();
+            setTimeout(tipu, (Math.random() * 2 / sade.tippoja) * 1000);
+        }
+        function jyrise() {
+            if (!paalla) return;
+            ukkonen();
+            setTimeout(jyrise, 8000 + Math.random() * 14000);
+        }
+        if (sade.tippoja) tipu();
+        if (sade.ukkonen) setTimeout(jyrise, 2000 + Math.random() * 5000);
+
+        return () => {
+            paalla = false;
+            kohina.stop();
+            aaltoilu.stop();
+        };
     }
 
     // ac = mihin äänikontekstiin kurnutetaan, panorointi = suunta (-1 vasen ... 1 oikea).
@@ -349,23 +483,173 @@
         return { alku, patkia, pituus, tauko };
     }
 
+    // Yhteinen apu muille sammakkoäänille: oskillaattori, voimakkuus ja suunta valmiiksi kytkettyinä
+    function aaniLahde(ac, tyyppi, panorointi) {
+        const oskillaattori = ac.createOscillator();
+        oskillaattori.type = tyyppi;
+        const voimakkuus = ac.createGain();
+        voimakkuus.gain.value = 0;
+        const suunta = ac.createStereoPanner();
+        suunta.pan.value = panorointi;
+        voimakkuus.connect(suunta).connect(ac.destination);
+        return { oskillaattori, voimakkuus };
+    }
+
+    // Piipitys: korkea, ylöspäin nouseva vihellys, 1-3 kertaa (kuin pikkuinen lehtisammakko)
+    function piipita(ac, panorointi) {
+        const { oskillaattori, voimakkuus } = aaniLahde(ac, "sine", panorointi);
+        oskillaattori.connect(voimakkuus);
+        const alku = ac.currentTime + 0.05;
+        const korkeus = 2300 + Math.random() * 700;
+        const kertoja = 1 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < kertoja; k++) {
+            const t = alku + k * 0.5;
+            oskillaattori.frequency.setValueAtTime(korkeus * 0.85, t);
+            oskillaattori.frequency.exponentialRampToValueAtTime(korkeus, t + 0.12);
+            voimakkuus.gain.setValueAtTime(0, t);
+            voimakkuus.gain.linearRampToValueAtTime(0.07, t + 0.01);
+            voimakkuus.gain.setValueAtTime(0.07, t + 0.11);
+            voimakkuus.gain.linearRampToValueAtTime(0, t + 0.14);
+        }
+        oskillaattori.start(alku);
+        oskillaattori.stop(alku + kertoja * 0.5);
+    }
+
+    // Mörinä: matala, kumea ja pitkä "brrumm" (kuin iso härkäsammakko)
+    function morise(ac, panorointi) {
+        const { oskillaattori, voimakkuus } = aaniLahde(ac, "sawtooth", panorointi);
+        const suodin = ac.createBiquadFilter();
+        suodin.type = "lowpass";
+        suodin.frequency.value = 450;
+        suodin.Q.value = 4;
+        // Nopea värinä tekee äänestä pörisevän
+        const varina = ac.createOscillator();
+        varina.frequency.value = 22 + Math.random() * 8;
+        const varinanMaara = ac.createGain();
+        varinanMaara.gain.value = 0.3;
+        const porina = ac.createGain();
+        porina.gain.value = 0.7;
+        varina.connect(varinanMaara).connect(porina.gain);
+        oskillaattori.connect(suodin).connect(porina).connect(voimakkuus);
+
+        const alku = ac.currentTime + 0.05;
+        const korkeus = 85 + Math.random() * 45;
+        const kertoja = 1 + Math.floor(Math.random() * 3);
+        const pituus = 0.5 + Math.random() * 0.3;
+        for (let k = 0; k < kertoja; k++) {
+            const t = alku + k * (pituus + 0.25);
+            oskillaattori.frequency.setValueAtTime(korkeus * 1.1, t);
+            oskillaattori.frequency.exponentialRampToValueAtTime(korkeus, t + pituus);
+            voimakkuus.gain.setValueAtTime(0, t);
+            voimakkuus.gain.linearRampToValueAtTime(0.6, t + 0.08);
+            voimakkuus.gain.setValueAtTime(0.6, t + pituus - 0.12);
+            voimakkuus.gain.linearRampToValueAtTime(0, t + pituus);
+        }
+        const loppu = alku + kertoja * (pituus + 0.25);
+        oskillaattori.start(alku);
+        varina.start(alku);
+        oskillaattori.stop(loppu);
+        varina.stop(loppu);
+    }
+
+    // Surina: pitkä, tasainen trilli (kuin konna keväisellä lammella)
+    function suristaa(ac, panorointi) {
+        const { oskillaattori, voimakkuus } = aaniLahde(ac, "triangle", panorointi);
+        oskillaattori.frequency.value = 1100 + Math.random() * 500;
+        // Ääni katkeilee nopeasti päälle ja pois, siitä syntyy trilli
+        const katko = ac.createOscillator();
+        katko.type = "square";
+        katko.frequency.value = 18 + Math.random() * 10;
+        const katkonMaara = ac.createGain();
+        katkonMaara.gain.value = 0.5;
+        const trilli = ac.createGain();
+        trilli.gain.value = 0.5;
+        katko.connect(katkonMaara).connect(trilli.gain);
+        oskillaattori.connect(trilli).connect(voimakkuus);
+
+        const alku = ac.currentTime + 0.05;
+        const kesto = 1.5 + Math.random() * 2;
+        voimakkuus.gain.setValueAtTime(0, alku);
+        voimakkuus.gain.linearRampToValueAtTime(0.08, alku + 0.25);
+        voimakkuus.gain.setValueAtTime(0.08, alku + kesto - 0.3);
+        voimakkuus.gain.linearRampToValueAtTime(0, alku + kesto);
+        oskillaattori.start(alku);
+        katko.start(alku);
+        oskillaattori.stop(alku + kesto);
+        katko.stop(alku + kesto);
+    }
+
+    // Naksutus: sarja lyhyitä "kik"-ääniä, jotka nopeutuvat loppua kohti
+    function naksuta(ac, panorointi) {
+        const { oskillaattori, voimakkuus } = aaniLahde(ac, "triangle", panorointi);
+        oskillaattori.frequency.value = 2500 + Math.random() * 1000;
+        oskillaattori.connect(voimakkuus);
+        const alku = ac.currentTime + 0.05;
+        const maara = 8 + Math.floor(Math.random() * 10);
+        let t = alku, vali = 0.35;
+        for (let k = 0; k < maara; k++) {
+            voimakkuus.gain.setValueAtTime(0, t);
+            voimakkuus.gain.linearRampToValueAtTime(0.1, t + 0.003);
+            voimakkuus.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+            voimakkuus.gain.setValueAtTime(0, t + 0.026);
+            t += vali;
+            vali = Math.max(0.1, vali * 0.88);
+        }
+        oskillaattori.start(alku);
+        oskillaattori.stop(t);
+    }
+
+    const sammakkoAanet = [
+        { nimi: "kurnutus", soita: kurnuta },
+        { nimi: "piipitys", soita: piipita },
+        { nimi: "mörinä", soita: morise },
+        { nimi: "surina", soita: suristaa },
+        { nimi: "naksutus", soita: naksuta },
+    ];
+
+    let kuoro = [];          // tällä kertaa soivat sammakkoäänet
+    let lopetaSade = null;
+
+    // Arvotaan uusi sade ja 2-3 eri sammakkoääntä, ja kerrotaan napin alla mitä soi
+    function uusiSekoitus() {
+        const sade = sateet[Math.floor(Math.random() * sateet.length)];
+        const lajit = [...sammakkoAanet];
+        for (let i = lajit.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [lajit[i], lajit[j]] = [lajit[j], lajit[i]];
+        }
+        kuoro = lajit.slice(0, 2 + Math.floor(Math.random() * 2));
+        lopetaSade = aloitaSade(sade);
+        document.getElementById("sadeTeksti").textContent =
+            `Nyt soi: ${sade.nimi} · ${kuoro.map(laji => laji.nimi).join(", ")}`;
+    }
+
     function sammakotKurnuttaa() {
-        // Kurnutetaan vain kun ääni on päällä, ja arvotaan seuraavalle kurnutukselle aika
-        if (aani.state === "running") kurnuta();
-        setTimeout(sammakotKurnuttaa, 800 + Math.random() * 2700);
+        // Ääntelee vain kun ääni on päällä: arvotaan kuorosta yksi ääni ja suunta.
+        // Yöllä sammakot ovat äänekkäämpiä kuin päivällä.
+        if (aani.state === "running" && kuoro.length) {
+            const laji = kuoro[Math.floor(Math.random() * kuoro.length)];
+            laji.soita(aani, Math.random() * 1.6 - 0.8);
+        }
+        const yo = document.documentElement.dataset.aika !== "paiva";
+        setTimeout(sammakotKurnuttaa, yo ? 500 + Math.random() * 1800 : 1500 + Math.random() * 4500);
     }
 
     document.getElementById("sadeNappi").addEventListener("click", async () => {
         const nappi = document.getElementById("sadeNappi");
         if (!aani) {
             aani = new AudioContext();
-            aloitaSade();
+            uusiSekoitus();
             sammakotKurnuttaa();
             nappi.textContent = "Hiljaisuutta, kiitos";
         } else if (aani.state === "running") {
+            lopetaSade();
+            kuoro = [];
+            document.getElementById("sadeTeksti").textContent = "";
             await aani.suspend();
             nappi.textContent = "Soita sadetta ja sammakoita";
         } else {
+            uusiSekoitus();
             await aani.resume();
             nappi.textContent = "Hiljaisuutta, kiitos";
         }

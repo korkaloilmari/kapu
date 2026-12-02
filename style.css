@@ -25,6 +25,7 @@ body {
     gap: 1.25rem;
 
     color: var(--teksti);
+    transition: color 1.5s ease;
     font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
     line-height: 1.6;
 
@@ -32,6 +33,24 @@ body {
     background:
         radial-gradient(ellipse 70% 45% at 50% -5%, rgba(80, 150, 100, 0.22), transparent 70%) fixed,
         linear-gradient(180deg, var(--metsa) 0%, #0c1d14 55%, var(--syvin) 100%) fixed;
+}
+
+/* Päivän valoisa metsä on oma kerroksensa yön päällä, jotta vaihto voi häivyttyä pehmeästi */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 70% 50% at 50% -5%, rgba(255, 244, 196, 0.5), transparent 70%),
+        linear-gradient(180deg, #9ccca8 0%, #6aa77d 50%, #4a8560 100%);
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+html[data-aika="paiva"] body::before {
+    opacity: 1;
 }
 
 /* Sisältö sateen ja usvan yläpuolelle */
@@ -93,7 +112,7 @@ button {
     cursor: pointer;
     backdrop-filter: blur(6px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    transition: background 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
+    transition: background 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease, color 1.5s ease;
 }
 
 button:hover {
@@ -111,6 +130,19 @@ button:focus-visible {
     color: var(--vaalea);
     font-style: italic;
     opacity: 0.85;
+}
+
+/* Mitä sadetta ja sammakoita nyt soi */
+#sadeTeksti {
+    margin-top: -0.6rem;
+    font-size: 0.9rem;
+    color: var(--vaalea);
+    font-style: italic;
+    opacity: 0.85;
+}
+
+#sadeTeksti:empty {
+    display: none;
 }
 
 /* Sammakkokuva ja sen nimet (suomi, englanti, latina) kuvan yläreunassa */
@@ -165,6 +197,19 @@ button:focus-visible {
     font-size: 0.9rem;
     font-style: italic;
     opacity: 0.6;
+}
+
+/* Kuvaajan nimi ja lisenssi kuvan alla */
+#kuvanTekija {
+    margin-top: 0.4em;
+    font-size: 0.8rem;
+    text-align: right;
+    color: var(--vaalea);
+    opacity: 0.8;
+}
+
+#kuvanTekija a {
+    color: inherit;
 }
 
 /* Sammakkofakta: hämärä lehtikortti, joka liukuu esiin */
@@ -245,11 +290,57 @@ iframe {
     97% { transform: scaleY(0.1); }
 }
 
+/* Päivä/yö-nappi oikeassa yläkulmassa */
+#aikaNappi {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    font-size: 0.95rem;
+    padding: 0.55em 1.3em;
+}
+
+/* ---------- Päivä ---------- */
+
+html[data-aika="paiva"] {
+    --teksti: #0f2a1b;
+    --vaalea: #1f4430;
+}
+
+html[data-aika="paiva"] button {
+    background: rgba(240, 250, 242, 0.6);
+    border-color: rgba(31, 68, 48, 0.25);
+    box-shadow: 0 6px 20px rgba(20, 60, 35, 0.2);
+}
+
+html[data-aika="paiva"] button:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(31, 68, 48, 0.4);
+    box-shadow: 0 6px 28px rgba(255, 244, 196, 0.5);
+}
+
+html[data-aika="paiva"] #faktaTeksti {
+    background: rgba(240, 250, 242, 0.75);
+    border-color: rgba(31, 68, 48, 0.2);
+    box-shadow: 0 10px 30px rgba(20, 60, 35, 0.25);
+}
+
+/* Kuvan nimet ovat tumman liukuvärin päällä, joten ne pysyvät vaaleina myös päivällä */
+html[data-aika="paiva"] #sammakkoKuvaus figcaption {
+    --teksti: #d4e8d9;
+    --vaalea: #a8d5b5;
+}
+
 /* Jos käyttäjä on pyytänyt vähemmän liikettä, usva pysyy paikallaan (sade.js jättää sateen pois) */
 @media (prefers-reduced-motion: reduce) {
     body::after,
     #faktaTeksti.nakyvissa,
     #pikkusammakko .silmat {
         animation: none;
+    }
+
+    body,
+    body::before {
+        transition: none;
     }
 }

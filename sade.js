@@ -1,4 +1,4 @@
-// Sade ja lehdet taustalle. Pisaroita on kolmella syvyydellä, ja tuuli sekä sateen voimakkuus vaihtelevat.
+// Sade, lehdet, köynnökset ja saniaiset taustalle. Pisaroita on kolmella syvyydellä, ja tuuli sekä sateen voimakkuus vaihtelevat.
 // Maahan osuessaan pisarat tekevät renkaita ja roiskeita. Kulmien lehdet heiluvat tuulessa,
 // notkahtavat kun pisara osuu niihin, ja kun lehdelle on kertynyt vettä, sen kärjestä tippuu iso tippa.
 (() => {
@@ -10,6 +10,12 @@
     // Jos käyttäjä on pyytänyt vähemmän liikettä, lehdet piirretään paikallaan eikä sadetta tule
     const vahemmanLiiketta = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Päivä vai yö (index.html asettaa <html data-aika="paiva|yo">). paivaOsuus liukuu
+    // kohti tavoitetta, jotta lehdet vaalenevat samassa tahdissa kuin taustan värit.
+    const onPaiva = () => document.documentElement.dataset.aika === "paiva";
+    let paivaOsuus = onPaiva() ? 1 : 0;
+    let tuuliNyt = 0.12; // tuulen voima tällä hetkellä, köynnökset ja saniaiset taipuvat sen mukaan
+
     let leveys, korkeus;
     function koko() {
         const dpr = window.devicePixelRatio || 1;
@@ -18,15 +24,21 @@
         kangas.width = leveys * dpr;
         kangas.height = korkeus * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (vahemmanLiiketta) piirraLehdet();
+        if (vahemmanLiiketta) piirraKasvit();
     }
 
     // ---------- Lehdet ----------
 
+    // "#rrggbb" -> [r, g, b]
+    const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
     // Kulma asteina ja pituus 420 yksikön ruudussa. Takimmaiset (tummemmat) ensin.
-    function lehti(puoli, kulma, pituus, vari) {
+    // Jokaisella lehdellä on yö- ja päiväväri.
+    function lehti(puoli, kulma, pituus, yoVari, paivaVari) {
         return {
-            puoli, kulma, pituus, vari,
+            puoli, kulma, pituus,
+            yoVari: rgb(yoVari),
+            paivaVari: rgb(paivaVari),
             taipuma: 0,          // kuinka paljon lehti on kääntynyt lepoasennosta (radiaaneina)
             nopeus: 0,           // taipuman muutosnopeus
             vesi: Math.random(), // lehdelle kertynyt vesi; täynnä kärkeen syntyy tippa
@@ -36,18 +48,18 @@
         };
     }
     const lehdet = [
-        lehti("vasen", 8, 375, "#123222"),
-        lehti("vasen", 38, 330, "#123222"),
-        lehti("vasen", 70, 360, "#123222"),
-        lehti("vasen", 22, 270, "#1a4430"),
-        lehti("vasen", 54, 255, "#1a4430"),
-        lehti("vasen", 84, 225, "#1a4430"),
-        lehti("oikea", 4, 360, "#102c1e"),
-        lehti("oikea", 32, 390, "#102c1e"),
-        lehti("oikea", 62, 315, "#102c1e"),
-        lehti("oikea", 18, 285, "#17402c"),
-        lehti("oikea", 47, 270, "#17402c"),
-        lehti("oikea", 80, 255, "#17402c"),
+        lehti("vasen", 8, 375, "#123222", "#2a5f3e"),
+        lehti("vasen", 38, 330, "#123222", "#2a5f3e"),
+        lehti("vasen", 70, 360, "#123222", "#2a5f3e"),
+        lehti("vasen", 22, 270, "#1a4430", "#3a7a4f"),
+        lehti("vasen", 54, 255, "#1a4430", "#3a7a4f"),
+        lehti("vasen", 84, 225, "#1a4430", "#3a7a4f"),
+        lehti("oikea", 4, 360, "#102c1e", "#275a3a"),
+        lehti("oikea", 32, 390, "#102c1e", "#275a3a"),
+        lehti("oikea", 62, 315, "#102c1e", "#275a3a"),
+        lehti("oikea", 18, 285, "#17402c", "#357248"),
+        lehti("oikea", 47, 270, "#17402c", "#357248"),
+        lehti("oikea", 80, 255, "#17402c", "#357248"),
     ];
 
     // Lehden kiinnityskohta, lepokulma ja pituus pikseleinä nykyisellä ikkunan koolla
@@ -67,30 +79,211 @@
         return [m.ax + u * c - v * s, m.ay + u * s + v * c];
     }
 
+    // Väri yön ja päivän väliltä. kerroin > 1 vaalentaa, < 1 tummentaa.
+    function savy(yo, paiva, kerroin = 1, alfa = 1) {
+        const c = yo.map((v, i) => Math.round(Math.min(255, (v + (paiva[i] - v) * paivaOsuus) * kerroin)));
+        return `rgba(${c}, ${alfa})`;
+    }
+
+    // Lehden puolikas leveys kohdassa u (sama muoto kuin ääriviivan Bézier-käyrissä, likimäärin)
+    const puoliLeveys = (u, L) => 0.115 * L * Math.sin((Math.PI * u) / L);
+
     function piirraLehdet() {
         for (const l of lehdet) {
             const m = mitat(l);
             const L = m.L;
             const p = (u, v) => piste(l, m, u, v);
-            // Sama lehden muoto kuin aiemmissa SVG-kuvissa
-            ctx.beginPath();
-            ctx.moveTo(...p(0, 0));
-            ctx.bezierCurveTo(...p(0.233 * L, -0.16 * L), ...p(0.7 * L, -0.147 * L), ...p(L, 0));
-            ctx.bezierCurveTo(...p(0.7 * L, 0.147 * L), ...p(0.233 * L, 0.16 * L), ...p(0, 0));
-            ctx.fillStyle = l.vari;
-            ctx.fill();
+            const [x0, y0] = p(0, 0), [x1, y1] = p(L, 0);
+
+            // Lehti on hieman taittunut keskiruodin kohdalta: toinen puolisko on valossa, toinen varjossa.
+            // Kumpikin puolisko on tyvestä tummempi ja vaalenee kärkeä kohti.
+            for (const puoli of [-1, 1]) {
+                ctx.beginPath();
+                ctx.moveTo(x0, y0);
+                ctx.bezierCurveTo(...p(0.233 * L, puoli * 0.16 * L), ...p(0.7 * L, puoli * 0.147 * L), x1, y1);
+                for (let i = 9; i >= 0; i--) ctx.lineTo(...p((i / 10) * L, 0));
+                const valo = puoli < 0 ? 1.18 : 0.88;
+                const liuku = ctx.createLinearGradient(x0, y0, x1, y1);
+                liuku.addColorStop(0, savy(l.yoVari, l.paivaVari, valo * 0.72));
+                liuku.addColorStop(0.6, savy(l.yoVari, l.paivaVari, valo));
+                liuku.addColorStop(1, savy(l.yoVari, l.paivaVari, valo * 1.1));
+                ctx.fillStyle = liuku;
+                ctx.fill();
+            }
             if (l.kiilto > 0.01) {
+                ctx.beginPath();
+                ctx.moveTo(x0, y0);
+                ctx.bezierCurveTo(...p(0.233 * L, -0.16 * L), ...p(0.7 * L, -0.147 * L), x1, y1);
+                ctx.bezierCurveTo(...p(0.7 * L, 0.147 * L), ...p(0.233 * L, 0.16 * L), x0, y0);
                 ctx.fillStyle = `rgba(160, 225, 185, ${0.12 * l.kiilto})`;
                 ctx.fill();
             }
+
+            // Sivusuonet haarautuvat keskiruodista vinosti kohti reunaa
+            ctx.beginPath();
+            for (let i = 1; i <= 7; i++) {
+                const u = (i / 8.5) * L;
+                const u2 = Math.min(u + 0.12 * L, 0.96 * L);
+                for (const puoli of [-1, 1]) {
+                    ctx.moveTo(...p(u, 0));
+                    ctx.quadraticCurveTo(
+                        ...p(u + 0.05 * L, puoli * puoliLeveys(u2, L) * 0.45),
+                        ...p(u2, puoli * puoliLeveys(u2, L) * 0.85));
+                }
+            }
+            ctx.strokeStyle = savy(l.yoVari, l.paivaVari, 1.5, 0.3);
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+
             // Keskiruoti
             ctx.beginPath();
-            ctx.moveTo(...p(0, 0));
+            ctx.moveTo(x0, y0);
             for (let i = 1; i <= 10; i++) ctx.lineTo(...p((i / 10) * 0.98 * L, 0));
-            ctx.strokeStyle = "rgba(47, 107, 71, 0.5)";
-            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = savy(l.yoVari, l.paivaVari, 1.6, 0.55);
+            ctx.lineWidth = 1.4;
             ctx.stroke();
         }
+    }
+
+    // ---------- Köynnökset ja saniaiset ----------
+
+    // Pieni soikea lehti kohdassa (x, y), kärki suuntaan kulma
+    function pikkulehti(x, y, kulma, pituus, leveys, vari) {
+        const c = Math.cos(kulma), s = Math.sin(kulma);
+        const pt = (u, v) => [x + u * c - v * s, y + u * s + v * c];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(...pt(pituus * 0.45, -pituus * leveys), ...pt(pituus, 0));
+        ctx.quadraticCurveTo(...pt(pituus * 0.45, pituus * leveys), x, y);
+        ctx.fillStyle = vari;
+        ctx.fill();
+    }
+
+    // Kukkien värit: [yöllä, päivällä]
+    const kukkaVarit = [
+        [rgb("#5a2440"), rgb("#e8548c")], // vaaleanpunainen orkidea
+        [rgb("#5c3418"), rgb("#f28a2e")], // oranssi
+        [rgb("#4a2a5c"), rgb("#b36be0")], // violetti
+    ];
+
+    // Köynnökset roikkuvat ylhäältä. x = kohta leveydestä, pituus = osuus korkeudesta.
+    const koynnokset = [
+        { x: 0.3, pituus: 0.3 },
+        { x: 0.56, pituus: 0.18 },
+        { x: 0.71, pituus: 0.42 },
+        { x: 0.86, pituus: 0.28 },
+        { x: 0.95, pituus: 0.5 },
+    ].map(k => ({
+        ...k,
+        vaihe: Math.random() * Math.PI * 2,
+        lehtiKoot: Array.from({ length: 24 }, () => 8 + Math.random() * 8),
+        kukka: Math.random() < 0.7 ? kukkaVarit[Math.floor(Math.random() * kukkaVarit.length)] : null,
+    }));
+
+    const varsiYo = rgb("#1e2e18"), varsiPaiva = rgb("#5a6e38");
+    const koynnosYo = rgb("#173a26"), koynnosPaiva = rgb("#3f8a52");
+    const keltainenYo = rgb("#5a5020"), keltainenPaiva = rgb("#ffd84a");
+
+    function piirraKoynnokset() {
+        for (const k of koynnokset) {
+            const pituus = k.pituus * korkeus;
+            const osia = k.lehtiKoot.length;
+            // Köynnöksen alapää heilahtelee tuulessa, yläpää pysyy kiinni
+            const heilahdus = Math.sin(aika * 0.7 + k.vaihe) * 10 + tuuliNyt * 60;
+            const pisteet = [];
+            for (let i = 0; i <= osia; i++) {
+                const t = i / osia;
+                pisteet.push([
+                    k.x * leveys + heilahdus * t * t + Math.sin(t * 9 + k.vaihe) * 4,
+                    t * pituus,
+                ]);
+            }
+            ctx.beginPath();
+            ctx.moveTo(...pisteet[0]);
+            for (const piste of pisteet) ctx.lineTo(...piste);
+            ctx.strokeStyle = savy(varsiYo, varsiPaiva);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Lehdet vuorotellen kummallekin puolelle, vinosti alaspäin
+            for (let i = 1; i < osia; i++) {
+                const puoli = i % 2 ? 1 : -1;
+                const [x, y] = pisteet[i];
+                const kulma = Math.PI / 2 - puoli * (0.9 + 0.2 * Math.sin(aika + i)) ;
+                const vaaleus = 0.85 + 0.3 * ((i * 7) % 5) / 5;
+                pikkulehti(x, y, kulma, k.lehtiKoot[i], 0.42, savy(koynnosYo, koynnosPaiva, vaaleus));
+            }
+
+            // Kukka köynnöksen päässä
+            if (k.kukka) {
+                const [x, y] = pisteet[osia];
+                for (let t = 0; t < 5; t++) {
+                    const kulma = (t / 5) * Math.PI * 2 + k.vaihe;
+                    pikkulehti(x, y, kulma, 11, 0.5, savy(k.kukka[0], k.kukka[1]));
+                }
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = savy(keltainenYo, keltainenPaiva);
+                ctx.fill();
+            }
+        }
+    }
+
+    // Saniaiset kasvavat alareunasta: x = kohta leveydestä, kulma = kallistus pystystä (radiaaneina)
+    const saniaiset = [
+        { x: 0.02, kulma: 0.55, pituus: 190 },
+        { x: 0.05, kulma: -0.1, pituus: 230 },
+        { x: 0.09, kulma: 0.25, pituus: 200 },
+        { x: 0.13, kulma: 0.7, pituus: 160 },
+        { x: 0.4, kulma: -0.55, pituus: 130 },
+        { x: 0.42, kulma: 0.05, pituus: 150 },
+        { x: 0.45, kulma: 0.6, pituus: 125 },
+        { x: 0.64, kulma: -0.45, pituus: 140 },
+        { x: 0.66, kulma: 0.35, pituus: 150 },
+    ].map(s => ({ ...s, vaihe: Math.random() * Math.PI * 2, vaaleus: 0.85 + Math.random() * 0.35 }));
+
+    const saniainenYo = rgb("#163a24"), saniainenPaiva = rgb("#468c52");
+
+    function piirraSaniaiset() {
+        const mittakaava = Math.min(1, leveys / 1000) * 0.6 + 0.4;
+        for (const s of saniaiset) {
+            const L = s.pituus * mittakaava;
+            const osia = 16;
+            const askel = L / osia;
+            // Lehtiruoti kaartuu kallistuksen suuntaan ja huojuu tuulessa
+            const kaari = Math.sign(s.kulma || 1) * 1.2 + Math.sin(aika * 0.8 + s.vaihe) * 0.08 + tuuliNyt * 0.4;
+            const vari = savy(saniainenYo, saniainenPaiva, s.vaaleus);
+            let x = s.x * leveys, y = korkeus + 4;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            const pisteet = [];
+            for (let i = 1; i <= osia; i++) {
+                const t = i / osia;
+                const suunta = -Math.PI / 2 + s.kulma + kaari * t * t;
+                x += Math.cos(suunta) * askel;
+                y += Math.sin(suunta) * askel;
+                ctx.lineTo(x, y);
+                pisteet.push([x, y, suunta, t]);
+            }
+            ctx.strokeStyle = vari;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Lehdykät ovat pisimpiä keskellä ja pienenevät kärkeä kohti
+            for (const [px, py, suunta, t] of pisteet) {
+                if (t > 0.97) continue;
+                const lehdykka = 0.24 * L * Math.sin(Math.PI * (0.15 + 0.85 * t)) * (1 - 0.4 * t);
+                for (const puoli of [-1, 1]) {
+                    pikkulehti(px, py, suunta + puoli * 1.15, lehdykka, 0.22, vari);
+                }
+            }
+        }
+    }
+
+    function piirraKasvit() {
+        piirraKoynnokset();
+        piirraSaniaiset();
+        piirraLehdet();
     }
 
     // Osuuko pisara johonkin lehteen? Tarkistetaan etummaiset lehdet ensin.
@@ -134,6 +327,39 @@
                 };
                 tipat.push(l.tippa);
             }
+        }
+    }
+
+    // ---------- Tulikärpäset (vain yöllä) ----------
+
+    const karpaset = Array.from({ length: 26 }, () => ({
+        x: Math.random() * innerWidth,
+        y: innerHeight * (0.3 + Math.random() * 0.65),
+        suunta: Math.random() * Math.PI * 2,
+        nopeus: 8 + Math.random() * 14,
+        vaihe: Math.random() * Math.PI * 2,
+        tahti: 0.25 + Math.random() * 0.35, // välähdyksiä sekunnissa
+    }));
+
+    function piirraKarpaset(dt, nakyvyys) {
+        for (const k of karpaset) {
+            // Lentää verkkaisesti ja kääntyilee vähän kerrallaan; reunoilta se tulee toiselta puolelta
+            k.suunta += (Math.random() - 0.5) * 3 * dt;
+            k.x = (k.x + Math.cos(k.suunta) * k.nopeus * dt + leveys) % leveys;
+            k.y = (k.y + Math.sin(k.suunta) * k.nopeus * 0.6 * dt + korkeus) % korkeus;
+            if (nakyvyys < 0.01) continue;
+
+            // Lyhyt välähdys, pitkä pimeä tauko
+            const valo = Math.max(0, Math.sin(aika * k.tahti * Math.PI * 2 + k.vaihe)) ** 4 * nakyvyys;
+            if (valo < 0.01) continue;
+            ctx.fillStyle = `rgba(210, 255, 120, ${0.12 * valo})`;
+            ctx.beginPath();
+            ctx.arc(k.x, k.y, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(235, 255, 170, ${0.9 * valo})`;
+            ctx.beginPath();
+            ctx.arc(k.x, k.y, 1.8, 0, Math.PI * 2);
+            ctx.fill();
         }
     }
 
@@ -190,8 +416,10 @@
         edellinen = nyt;
         aika += dt;
         ctx.clearRect(0, 0, leveys, korkeus);
+        paivaOsuus += ((onPaiva() ? 1 : 0) - paivaOsuus) * Math.min(1, dt * 2.5);
 
         const w = tuuli(aika);
+        tuuliNyt = w;
         const tavoite = pisaroitaTavoite(aika);
         liikutaLehtia(dt, w);
 
@@ -250,7 +478,8 @@
             ctx.stroke();
         }
 
-        piirraLehdet();
+        piirraKasvit();
+        piirraKarpaset(dt, 1 - paivaOsuus);
 
         // Pienet roiskeet, jotka hyppäävät ylös ja putoavat takaisin
         for (let i = roiskeet.length - 1; i >= 0; i--) {
@@ -318,7 +547,15 @@
 
     addEventListener("resize", koko);
     koko();
-    if (vahemmanLiiketta) return;
+    if (vahemmanLiiketta) {
+        // Ilman animaatiota lehdet piirretään uudestaan heti, kun päivä ja yö vaihtuvat
+        new MutationObserver(() => {
+            paivaOsuus = onPaiva() ? 1 : 0;
+            ctx.clearRect(0, 0, leveys, korkeus);
+            piirraKasvit();
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-aika"] });
+        return;
+    }
 
     for (let i = 0; i < pisaroitaTavoite(0); i++) pisarat.push(uusiPisara(true));
     let edellinen = performance.now();
